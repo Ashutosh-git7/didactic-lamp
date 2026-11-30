@@ -3797,5 +3797,416 @@
             }
         };
     </script>
+
+    <!-- ===================================================================== -->
+    <!-- INDEPENDENT TEMPLE_DA INSTANT BUY/SELL SWAP MODULE (ZERO-TOUCH ADDON) -->
+    <!-- ===================================================================== -->
+    <button type="button" onclick="openTgipInstantSwapModal()" class="fixed bottom-20 sm:bottom-4 left-4 z-[90] gold-btn px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-2xl border border-amber-200/60 transition-transform hover:scale-105 cursor-pointer" title="Instant Buy & Sell Temple_DA (BEP-20)">
+        <i class="fa-solid fa-right-left text-sm"></i>
+        <span>Swap T_DA</span>
+    </button>
+
+    <div id="tgipInstantSwapModal" class="fixed inset-0 bg-black/85 z-[115] hidden items-center justify-center p-4 backdrop-blur-md">
+        <div class="modal-enter glass-panel w-full max-w-md rounded-2xl p-5 sm:p-6 border border-amber-400/50 relative shadow-2xl">
+            <button type="button" onclick="closeTgipInstantSwapModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-times"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <img src="TGIP.png" data-logo-idx="0" onerror="window.resolveTGIPLogo(this)" alt="Temple_DA" class="w-11 h-11 rounded-full object-cover border-2 border-amber-400 shadow-md">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold gold-gradient-text leading-tight">Temple_DA Instant DEX</h3>
+                    <p class="text-[11px] text-gray-400">PancakeSwap Liquidity • Smart Auto-Slippage (5%–8%)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2 mb-3 text-xs">
+                <span class="text-gray-400 flex items-center gap-1.5">
+                    <span id="swapWalletDot" class="w-2 h-2 rounded-full bg-rose-400"></span>
+                    <span id="swapWalletLabel" class="font-mono text-gray-300">Not Connected</span>
+                </span>
+                <button type="button" id="swapQuickConnectBtn" onclick="connectWalletForInstantSwap()" class="text-amber-300 hover:text-amber-200 font-extrabold underline cursor-pointer">
+                    Connect Wallet
+                </button>
+            </div>
+
+            <!-- Buy / Sell Mode Selector -->
+            <div class="grid grid-cols-2 gap-2 bg-slate-950/90 p-1 rounded-xl border border-slate-800 mb-3 text-xs font-extrabold">
+                <button type="button" id="swapTabBuyBtn" onclick="setTgipSwapDirection('BUY')" class="py-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer transition-all">
+                    <i class="fa-solid fa-arrow-trend-up mr-1"></i> BUY Temple_DA
+                </button>
+                <button type="button" id="swapTabSellBtn" onclick="setTgipSwapDirection('SELL')" class="py-2 rounded-lg bg-slate-900 text-gray-400 border border-slate-800 hover:text-rose-300 cursor-pointer transition-all">
+                    <i class="fa-solid fa-arrow-trend-down mr-1"></i> SELL Temple_DA
+                </button>
+            </div>
+
+            <!-- Pay Input Box -->
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 mb-2">
+                <div class="flex justify-between items-center text-[11px] text-gray-400 mb-1.5">
+                    <span>You Pay</span>
+                    <span class="font-mono">Bal: <b id="swapInBalanceTxt" class="text-white">0.00</b> <button type="button" onclick="fillMaxSwapInput()" class="ml-1 text-amber-400 hover:underline font-bold cursor-pointer">MAX</button></span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <input id="swapAmountInInput" type="number" step="any" min="0" placeholder="0.00" oninput="fetchTgipSwapQuote()" class="w-full bg-transparent text-xl sm:text-2xl font-extrabold font-mono text-white focus:outline-none">
+                    <span id="swapInSymbolBadge" class="bg-slate-900 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-lg text-xs font-extrabold font-mono shrink-0">USDT</span>
+                </div>
+            </div>
+
+            <!-- Flip Direction Button -->
+            <div class="flex justify-center -my-3 relative z-10">
+                <button type="button" onclick="toggleTgipSwapDirection()" class="w-9 h-9 rounded-full bg-slate-900 hover:bg-slate-800 border-2 border-amber-400/60 text-amber-300 flex items-center justify-center shadow-lg cursor-pointer transition-transform hover:rotate-180" title="Switch Buy / Sell">
+                    <i class="fa-solid fa-arrow-up-arrow-down text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Receive Output Box -->
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 mt-2 mb-3">
+                <div class="flex justify-between items-center text-[11px] text-gray-400 mb-1.5">
+                    <span>You Receive (Estimated)</span>
+                    <span class="font-mono">Bal: <b id="swapOutBalanceTxt" class="text-white">0.00</b></span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <input id="swapAmountOutInput" type="text" readonly placeholder="0.00" class="w-full bg-transparent text-xl sm:text-2xl font-extrabold font-mono text-amber-300 focus:outline-none">
+                    <span id="swapOutSymbolBadge" class="bg-slate-900 border border-amber-400/40 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-extrabold font-mono shrink-0">Temple_DA</span>
+                </div>
+            </div>
+
+            <!-- Live Rate & Smart Auto-Slippage Info -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 mb-3.5 text-[11px] space-y-1 text-gray-300 font-mono">
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Live Pool Rate:</span>
+                    <span id="swapModalLiveRateTxt" class="text-emerald-400 font-bold">Syncing...</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Execution Protection:</span>
+                    <span id="swapAutoSlippageTxt" class="text-sky-400 font-bold">Smart Auto-Slippage (5%–8%) ✓</span>
+                </div>
+            </div>
+
+            <button type="button" id="btnExecuteTgipSwap" onclick="executeTgipInstantSwap()" class="w-full gold-btn font-extrabold py-3.5 rounded-xl text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg">
+                <i class="fa-solid fa-bolt"></i> <span id="btnExecuteTgipSwapTxt">Buy Temple_DA Instantly</span>
+            </button>
+
+            <div id="swapStatusMessageBox" class="mt-2.5 text-center text-[11px] font-mono text-amber-300 min-h-[16px] break-all"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const SWAP_USDT_ADDR = "0x55d398326f99059ff775485246999027b3197955";
+            const SWAP_TDA_ADDR = "0x50BE31cAAB627ee8F98374d33b0454a8269A79e1";
+            const SWAP_POOL_ADDR = "0x707171A0C27f87B8C530B20831f7B004e6647830";
+            const PANCAKE_V2_ROUTER = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
+            const BSC_RPC_LIST = ["https://bsc-dataseed.binance.org/", "https://binance.llamarpc.com", "https://bsc-dataseed1.defibit.io/"];
+
+            const ERC20_SWAP_ABI = [
+                "function balanceOf(address owner) view returns (uint256)",
+                "function decimals() view returns (uint8)",
+                "function allowance(address owner, address spender) view returns (uint256)",
+                "function approve(address spender, uint256 amount) returns (bool)"
+            ];
+
+            const ROUTER_SWAP_ABI = [
+                "function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts)",
+                "function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline) external"
+            ];
+
+            const POOL_SWAP_ABI = [
+                "function getReserves() view returns (uint112 _reserve0, uint112 _reserve1, uint32 _blockTimestampLast)",
+                "function token0() view returns (address)"
+            ];
+
+            let swapDirection = "BUY"; // BUY = USDT -> Temple_DA | SELL = Temple_DA -> USDT
+            let swapUserAddr = null;
+            let swapUsdtBalHuman = 0;
+            let swapTdaBalHuman = 0;
+            let swapUsdtDec = 18;
+            let swapTdaDec = 18;
+            let lastQuotedOutWei = null;
+            let activeAutoSlippagePct = 5;
+            let isSwapBusy = false;
+
+            function getSwapRpcProvider() {
+                return new ethers.providers.JsonRpcProvider(BSC_RPC_LIST[0]);
+            }
+
+            async function detectConnectedWalletAddress() {
+                const eth = window.ethereum || (window.trustwallet && window.trustwallet.ethereum);
+                if (!eth || !eth.request) return null;
+                try {
+                    const accounts = await eth.request({ method: "eth_accounts" });
+                    if (accounts && accounts.length > 0) return accounts[0];
+                } catch (e) {}
+                return null;
+            }
+
+            window.connectWalletForInstantSwap = async function() {
+                const eth = window.ethereum || (window.trustwallet && window.trustwallet.ethereum);
+                if (!eth) {
+                    if (typeof window.openUniversalWalletModal === "function") window.openUniversalWalletModal();
+                    return;
+                }
+                try {
+                    const chainId = await eth.request({ method: "eth_chainId" });
+                    if (chainId !== "0x38" && parseInt(chainId, 16) !== 56) {
+                        await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x38" }] });
+                    }
+                    const accounts = await eth.request({ method: "eth_requestAccounts" });
+                    if (accounts && accounts.length > 0) {
+                        swapUserAddr = accounts[0];
+                        await syncSwapWalletAndBalances();
+                    }
+                } catch (err) {
+                    document.getElementById("swapStatusMessageBox").innerText = err.message || "Wallet connection failed.";
+                }
+            };
+
+            async function syncSwapWalletAndBalances() {
+                const detected = await detectConnectedWalletAddress();
+                if (detected) swapUserAddr = detected;
+
+                const dotEl = document.getElementById("swapWalletDot");
+                const lblEl = document.getElementById("swapWalletLabel");
+                const btnEl = document.getElementById("swapQuickConnectBtn");
+
+                if (swapUserAddr) {
+                    dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+                    lblEl.innerText = swapUserAddr.slice(0, 6) + "..." + swapUserAddr.slice(-4) + " (BSC)";
+                    btnEl.innerText = "Connected ✓";
+                    btnEl.className = "text-emerald-400 font-bold cursor-default";
+                    await refreshSwapTokenBalances();
+                } else {
+                    dotEl.className = "w-2 h-2 rounded-full bg-rose-400";
+                    lblEl.innerText = "Not Connected";
+                    btnEl.innerText = "Connect Wallet";
+                    btnEl.className = "text-amber-300 hover:text-amber-200 font-extrabold underline cursor-pointer";
+                }
+                updateSwapDirectionLabels();
+            }
+
+            async function refreshSwapTokenBalances() {
+                if (!swapUserAddr) return;
+                try {
+                    const provider = getSwapRpcProvider();
+                    const usdt = new ethers.Contract(SWAP_USDT_ADDR, ERC20_SWAP_ABI, provider);
+                    const tda = new ethers.Contract(SWAP_TDA_ADDR, ERC20_SWAP_ABI, provider);
+                    const [uDec, tDec, uBal, tBal] = await Promise.all([
+                        usdt.decimals().catch(() => 18),
+                        tda.decimals().catch(() => 18),
+                        usdt.balanceOf(swapUserAddr),
+                        tda.balanceOf(swapUserAddr)
+                    ]);
+                    swapUsdtDec = Number(uDec);
+                    swapTdaDec = Number(tDec);
+                    swapUsdtBalHuman = parseFloat(ethers.utils.formatUnits(uBal, swapUsdtDec));
+                    swapTdaBalHuman = parseFloat(ethers.utils.formatUnits(tBal, swapTdaDec));
+                    updateSwapDirectionLabels();
+                } catch (e) {}
+            }
+
+            async function refreshSwapPoolRate() {
+                try {
+                    const provider = getSwapRpcProvider();
+                    const pool = new ethers.Contract(SWAP_POOL_ADDR, POOL_SWAP_ABI, provider);
+                    const [reserves, t0] = await Promise.all([pool.getReserves(), pool.token0()]);
+                    const r0 = parseFloat(ethers.utils.formatUnits(reserves._reserve0, 18));
+                    const r1 = parseFloat(ethers.utils.formatUnits(reserves._reserve1, 18));
+                    if (r0 > 0 && r1 > 0) {
+                        const price = t0.toLowerCase() === SWAP_USDT_ADDR.toLowerCase() ? (r0 / r1) : (r1 / r0);
+                        document.getElementById("swapModalLiveRateTxt").innerText = `1 T_DA = $${price.toFixed(6)} USDT`;
+                    }
+                } catch (e) {
+                    const navPrice = document.getElementById("livePriceTxt");
+                    if (navPrice) document.getElementById("swapModalLiveRateTxt").innerText = `1 T_DA = ${navPrice.innerText} USDT`;
+                }
+            }
+
+            function updateSwapDirectionLabels() {
+                const isBuy = swapDirection === "BUY";
+                const buyBtn = document.getElementById("swapTabBuyBtn");
+                const sellBtn = document.getElementById("swapTabSellBtn");
+
+                if (isBuy) {
+                    buyBtn.className = "py-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 cursor-pointer transition-all";
+                    sellBtn.className = "py-2 rounded-lg bg-slate-900 text-gray-400 border border-slate-800 hover:text-rose-300 cursor-pointer transition-all";
+                    document.getElementById("swapInSymbolBadge").innerText = "USDT";
+                    document.getElementById("swapInSymbolBadge").className = "bg-slate-900 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-lg text-xs font-extrabold font-mono shrink-0";
+                    document.getElementById("swapOutSymbolBadge").innerText = "Temple_DA";
+                    document.getElementById("swapOutSymbolBadge").className = "bg-slate-900 border border-amber-400/40 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-extrabold font-mono shrink-0";
+                    document.getElementById("swapInBalanceTxt").innerText = swapUsdtBalHuman.toFixed(2);
+                    document.getElementById("swapOutBalanceTxt").innerText = swapTdaBalHuman.toFixed(2);
+                    document.getElementById("btnExecuteTgipSwapTxt").innerText = swapUserAddr ? "Buy Temple_DA Now" : "Connect & Buy Temple_DA";
+                } else {
+                    sellBtn.className = "py-2 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/50 cursor-pointer transition-all";
+                    buyBtn.className = "py-2 rounded-lg bg-slate-900 text-gray-400 border border-slate-800 hover:text-emerald-300 cursor-pointer transition-all";
+                    document.getElementById("swapInSymbolBadge").innerText = "Temple_DA";
+                    document.getElementById("swapInSymbolBadge").className = "bg-slate-900 border border-amber-400/40 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-extrabold font-mono shrink-0";
+                    document.getElementById("swapOutSymbolBadge").innerText = "USDT";
+                    document.getElementById("swapOutSymbolBadge").className = "bg-slate-900 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-lg text-xs font-extrabold font-mono shrink-0";
+                    document.getElementById("swapInBalanceTxt").innerText = swapTdaBalHuman.toFixed(2);
+                    document.getElementById("swapOutBalanceTxt").innerText = swapUsdtBalHuman.toFixed(2);
+                    document.getElementById("btnExecuteTgipSwapTxt").innerText = swapUserAddr ? "Sell Temple_DA for USDT" : "Connect & Sell Temple_DA";
+                }
+            }
+
+            window.setTgipSwapDirection = function(dir) {
+                swapDirection = dir;
+                document.getElementById("swapAmountInInput").value = "";
+                document.getElementById("swapAmountOutInput").value = "";
+                document.getElementById("swapStatusMessageBox").innerText = "";
+                lastQuotedOutWei = null;
+                updateSwapDirectionLabels();
+            };
+
+            window.toggleTgipSwapDirection = function() {
+                window.setTgipSwapDirection(swapDirection === "BUY" ? "SELL" : "BUY");
+            };
+
+            window.fillMaxSwapInput = function() {
+                const maxVal = swapDirection === "BUY" ? swapUsdtBalHuman : swapTdaBalHuman;
+                if (maxVal > 0) {
+                    document.getElementById("swapAmountInInput").value = (Math.floor(maxVal * 10000) / 10000).toString();
+                    window.fetchTgipSwapQuote();
+                }
+            };
+
+            window.openTgipInstantSwapModal = async function() {
+                document.getElementById("tgipInstantSwapModal").style.display = "flex";
+                document.getElementById("swapStatusMessageBox").innerText = "";
+                await Promise.all([syncSwapWalletAndBalances(), refreshSwapPoolRate()]);
+            };
+
+            window.closeTgipInstantSwapModal = function() {
+                document.getElementById("tgipInstantSwapModal").style.display = "none";
+            };
+
+            window.fetchTgipSwapQuote = async function() {
+                const rawVal = document.getElementById("swapAmountInInput").value;
+                const outEl = document.getElementById("swapAmountOutInput");
+                const slipEl = document.getElementById("swapAutoSlippageTxt");
+
+                if (!rawVal || parseFloat(rawVal) <= 0) {
+                    outEl.value = "";
+                    lastQuotedOutWei = null;
+                    activeAutoSlippagePct = 5;
+                    if (slipEl) slipEl.innerText = "Smart Auto-Slippage (5%–8%) ✓";
+                    return;
+                }
+
+                try {
+                    const provider = getSwapRpcProvider();
+                    const router = new ethers.Contract(PANCAKE_V2_ROUTER, ROUTER_SWAP_ABI, provider);
+                    const isBuy = swapDirection === "BUY";
+                    const inDec = isBuy ? swapUsdtDec : swapTdaDec;
+                    const outDec = isBuy ? swapTdaDec : swapUsdtDec;
+                    const path = isBuy ? [SWAP_USDT_ADDR, SWAP_TDA_ADDR] : [SWAP_TDA_ADDR, SWAP_USDT_ADDR];
+
+                    const amountInWei = ethers.utils.parseUnits(rawVal.toString(), inDec);
+                    const amounts = await router.getAmountsOut(amountInWei, path);
+                    lastQuotedOutWei = amounts[1];
+
+                    const outHuman = parseFloat(ethers.utils.formatUnits(lastQuotedOutWei, outDec));
+                    outEl.value = outHuman < 1 ? outHuman.toFixed(6) : outHuman.toFixed(4);
+
+                    // Dynamic Auto-Slippage: 5% for standard trades, auto-adjusts up to 8% for larger trades to prevent congestion reverts
+                    const approxUsd = isBuy ? parseFloat(rawVal) : outHuman;
+                    activeAutoSlippagePct = approxUsd >= 50 ? 8 : 5;
+                    if (slipEl) slipEl.innerText = `Auto-Slippage: ${activeAutoSlippagePct}% (Anti-Fail Active ✓)`;
+                } catch (e) {
+                    outEl.value = "0.00";
+                    lastQuotedOutWei = null;
+                }
+            };
+
+            window.executeTgipInstantSwap = async function() {
+                if (isSwapBusy) return;
+                const statusEl = document.getElementById("swapStatusMessageBox");
+
+                if (!swapUserAddr) {
+                    await window.connectWalletForInstantSwap();
+                    if (!swapUserAddr) return;
+                }
+
+                const rawVal = document.getElementById("swapAmountInInput").value;
+                if (!rawVal || parseFloat(rawVal) <= 0) {
+                    statusEl.innerText = "Please enter a valid amount first.";
+                    return;
+                }
+
+                const eth = window.ethereum || (window.trustwallet && window.trustwallet.ethereum);
+                if (!eth) {
+                    statusEl.innerText = "Web3 wallet not found.";
+                    return;
+                }
+
+                isSwapBusy = true;
+                const btnEl = document.getElementById("btnExecuteTgipSwap");
+                btnEl.disabled = true;
+                btnEl.style.opacity = "0.6";
+
+                try {
+                    const chainId = await eth.request({ method: "eth_chainId" });
+                    if (chainId !== "0x38" && parseInt(chainId, 16) !== 56) {
+                        await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x38" }] });
+                    }
+
+                    const web3Provider = new ethers.providers.Web3Provider(eth, "any");
+                    const signer = web3Provider.getSigner();
+
+                    const isBuy = swapDirection === "BUY";
+                    const tokenInAddr = isBuy ? SWAP_USDT_ADDR : SWAP_TDA_ADDR;
+                    const inDec = isBuy ? swapUsdtDec : swapTdaDec;
+                    const path = isBuy ? [SWAP_USDT_ADDR, SWAP_TDA_ADDR] : [SWAP_TDA_ADDR, SWAP_USDT_ADDR];
+                    const amountInWei = ethers.utils.parseUnits(rawVal.toString(), inDec);
+
+                    const tokenInContract = new ethers.Contract(tokenInAddr, ERC20_SWAP_ABI, signer);
+                    const routerContract = new ethers.Contract(PANCAKE_V2_ROUTER, ROUTER_SWAP_ABI, signer);
+
+                    const userBalWei = await tokenInContract.balanceOf(swapUserAddr);
+                    if (userBalWei.lt(amountInWei)) {
+                        throw new Error(`Insufficient ${isBuy ? "USDT" : "Temple_DA"} balance in wallet.`);
+                    }
+
+                    statusEl.innerText = "Fetching best live pool route...";
+                    const freshAmounts = await routerContract.getAmountsOut(amountInWei, path);
+                    const expectedOutWei = freshAmounts[1];
+                    const slipFactor = 100 - activeAutoSlippagePct;
+                    const amountOutMinWei = expectedOutWei.mul(slipFactor).div(100);
+
+                    const currentAllowance = await tokenInContract.allowance(swapUserAddr, PANCAKE_V2_ROUTER);
+                    if (currentAllowance.lt(amountInWei)) {
+                        statusEl.innerText = `Step 1/2: Approving ${isBuy ? "USDT" : "Temple_DA"} in wallet...`;
+                        const approveTx = await tokenInContract.approve(PANCAKE_V2_ROUTER, ethers.constants.MaxUint256);
+                        await approveTx.wait(1);
+                    }
+
+                    statusEl.innerText = `Step 2/2: Confirming ${isBuy ? "Buy" : "Sell"} Swap in wallet...`;
+                    const deadline = Math.floor(Date.now() / 1000) + 900;
+                    const swapTx = await routerContract.swapExactTokensForTokensSupportingFeeOnTransferTokens(
+                        amountInWei,
+                        amountOutMinWei,
+                        path,
+                        swapUserAddr,
+                        deadline
+                    );
+
+                    statusEl.innerText = "Confirming on BNB Smart Chain...";
+                    await swapTx.wait(1);
+
+                    statusEl.innerHTML = `<span class="text-emerald-400 font-bold">Swap Completed! ✓</span> <a href="https://bscscan.com/tx/${swapTx.hash}" target="_blank" class="underline text-sky-400">View BscScan</a>`;
+                    document.getElementById("swapAmountInInput").value = "";
+                    document.getElementById("swapAmountOutInput").value = "";
+                    await Promise.all([refreshSwapTokenBalances(), refreshSwapPoolRate()]);
+                    if (typeof window.updateLivePrice === "function") window.updateLivePrice(false);
+                } catch (err) {
+                    statusEl.innerText = err.reason || err.message || "Swap cancelled or failed.";
+                } finally {
+                    isSwapBusy = false;
+                    btnEl.disabled = false;
+                    btnEl.style.opacity = "1";
+                }
+            };
+        })();
+    </script>
 </body>
 </html>
