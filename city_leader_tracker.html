@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="hi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TGIP Admin-Controlled 10% Breakaway Leader Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #060913;
+            background-image:
+                radial-gradient(at 12% 12%, rgba(245, 158, 11, 0.14) 0px, transparent 45%),
+                radial-gradient(at 88% 22%, rgba(16, 185, 129, 0.11) 0px, transparent 45%),
+                radial-gradient(at 50% 90%, rgba(56, 189, 248, 0.08) 0px, transparent 50%);
+            color: #F8FAFC;
+        }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .glass-panel {
+            background: rgba(15, 22, 41, 0.90);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 215, 0, 0.18);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.65);
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #FFD700 0%, #F59E0B 100%);
+            color: #060913;
+            box-shadow: 0 4px 18px rgba(245, 158, 11, 0.35);
+        }
+        .gold-btn:hover {
+            background: linear-gradient(135deg, #FDE047 0%, #FBBF24 100%);
+        }
+        .usdt-btn {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35);
+        }
+        .usdt-btn:hover {
+            background: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+        }
+        .gold-gradient-text {
+            background: linear-gradient(90deg, #FFD700, #F59E0B, #FDE047);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- STRICT MASTER ADMIN WALLET LOCK OVERLAY -->
+    <div id="adminSecurityLockOverlay" class="fixed inset-0 bg-[#060913]/98 z-[999] flex items-center justify-center p-4 backdrop-blur-xl">
+        <div class="glass-panel w-full max-w-md rounded-2xl p-6 sm:p-8 border-2 border-amber-400/50 text-center space-y-5 shadow-2xl">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 text-3xl shadow-lg">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div class="space-y-1.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-widest bg-rose-500/20 text-rose-300 border border-rose-500/30 px-3 py-1 rounded-full">
+                    Restricted Access
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold gold-gradient-text pt-1">
+                    TGIP Leader Command Center
+                </h2>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                    आगे बढ़ने के लिए कृपया अधिकृत वॉलेट से कनेक्ट करें।
+                </p>
+            </div>
+
+            <div id="lockErrorBox" class="hidden bg-rose-950/80 border border-rose-500/50 text-rose-300 text-xs p-3 rounded-xl font-semibold"></div>
+
+            <button onclick="connectAdminWallet()" class="w-full gold-btn font-extrabold py-3.5 px-5 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg">
+                <i class="fa-solid fa-wallet"></i> Connect Master Admin Wallet
+            </button>
+        </div>
+    </div>
+
+    <!-- Top Safe Isolation Banner -->
+    <div class="bg-emerald-950/90 border-b border-emerald-500/30 px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-emerald-300 font-bold">
+            <i class="fa-solid fa-shield-halved text-amber-400"></i>
+            <span>100% Isolated Admin Leader Tracker: मुख्य TGIP DApp डेटाबेस में कोई बदलाव नहीं करता (Read-Only Sync ✓)</span>
+        </div>
+        <div class="flex items-center gap-3 font-mono text-[11px]">
+            <span class="text-amber-300 font-bold">Admin-Selected Only | Breakaway Cut-Off | Min $10 Payout</span>
+            <span id="uiDbStatus" class="text-sky-400">Connecting Firebase...</span>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="glass-panel sticky top-0 z-40 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-amber-500/20">
+        <div>
+            <h1 class="text-lg sm:text-2xl font-extrabold gold-gradient-text tracking-tight">
+                TGIP ADMIN-SELECTED 10% BREAKAWAY LEADER CENTER
+            </h1>
+            <p class="text-xs text-gray-400">Self $100+ व 2 Directs ($100+$100) Radar • पहले $1,000 Unlock के बाद हर छोटी-बड़ी ID पर लाइव 10% USDT • Sub-Leader Cut-Off</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+            <button id="btnConnectAdmin" onclick="connectAdminWallet()" class="gold-btn font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-wallet"></i> <span id="btnWalletLabel">Connect Master Admin Wallet</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container mx-auto px-4 py-6 flex-grow space-y-6">
+
+        <!-- 4 Core Rules Strip -->
+        <div class="glass-panel p-4 rounded-2xl border-l-4 border-l-amber-400 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                <div class="text-amber-300 font-extrabold mb-1"><i class="fa-solid fa-user-shield mr-1"></i> 1. केवल Admin-Selected लीडर</div>
+                <p class="text-gray-300">कोई भी अपने आप लीडर नहीं बनेगा। जब तक आप (Admin) किसी को <b>Approve/Promote</b> नहीं करते, वह बेनिफिशियरी नहीं बनेगा।</p>
+            </div>
+            <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                <div class="text-emerald-400 font-extrabold mb-1"><i class="fa-solid fa-unlock-keyhole mr-1"></i> 2. पहला $1,000 &rarr; फिर लाइव 10%</div>
+                <p class="text-gray-300">पहले <b>$1,000</b> बिज़नेस पर अनलॉक ($100 USDT)—उसके बाद हर छोटी-बड़ी ID ($10, $25, $50, $100+) पर <b>तुरंत 10%</b> जुड़ता जाएगा (Min $10 विड्रॉल)।</p>
+            </div>
+            <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                <div class="text-sky-400 font-extrabold mb-1"><i class="fa-solid fa-code-branch mr-1"></i> 3. Breakaway / Cut-Off नियम</div>
+                <p class="text-gray-300">यदि किसी लीडर (A) के नीचे किसी व्यक्ति (B) को Admin नया लीडर बनाता है, तो उस पल से B की टीम का नया बिज़नेस <b>B की सेपरेट लाइन</b> में जाएगा।</p>
+            </div>
+            <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                <div class="text-purple-400 font-extrabold mb-1"><i class="fa-solid fa-infinity mr-1"></i> 4. अनलिमिटेड वॉल्यूम (No Upper Cap)</div>
+                <p class="text-gray-300">मंज़ूरशुदा लीडर्स की गैर-ब्रेकअवे लेग्स से अनलिमिटेड डेप्थ और अनलिमिटेड वॉल्यूम तक परमानेंट 10% USDT मिलता रहेगा।</p>
+            </div>
+        </div>
+
+        <!-- Summary KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="glass-panel p-4 rounded-2xl border-t-2 border-t-amber-400">
+                <div class="text-[11px] text-gray-400 uppercase font-bold">Admin Approved Leaders</div>
+                <div id="kpiTotalLeaders" class="text-2xl sm:text-3xl font-extrabold text-white font-mono mt-1">0</div>
+                <div class="text-[11px] text-amber-300 mt-0.5">अधिकृत बेनिफिशियरी</div>
+            </div>
+            <div class="glass-panel p-4 rounded-2xl border-t-2 border-t-emerald-400">
+                <div class="text-[11px] text-gray-400 uppercase font-bold">कुल नेट लीडर बिज़नेस</div>
+                <div id="kpiTeamBusiness" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono mt-1">$0.00</div>
+                <div class="text-[11px] text-gray-400 mt-0.5">Breakaway समायोजन के बाद</div>
+            </div>
+            <div class="glass-panel p-4 rounded-2xl border-t-2 border-t-sky-400">
+                <div class="text-[11px] text-gray-400 uppercase font-bold">कुल दिया जा चुका USDT</div>
+                <div id="kpiTotalPaid" class="text-2xl sm:text-3xl font-extrabold text-sky-400 font-mono mt-1">$0.00</div>
+                <div class="text-[11px] text-gray-400 mt-0.5">Paid to Leaders</div>
+            </div>
+            <div class="glass-panel p-4 rounded-2xl border-t-2 border-t-rose-400">
+                <div class="text-[11px] text-gray-400 uppercase font-bold">अभी देने योग्य (Withdrawable Due)</div>
+                <div id="kpiPendingBonus" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono mt-1">$0.00</div>
+                <div class="text-[11px] text-amber-300 mt-0.5">Min $10 USDT Payout Ready</div>
+            </div>
+        </div>
+
+        <!-- SECTION 1: AUTO-FETCH ELIGIBLE LEADERS RADAR (Self $100+ & 2 Directs $100+$100) -->
+        <section class="glass-panel p-5 rounded-2xl border-2 border-sky-500/40 bg-gradient-to-r from-slate-950 via-slate-900 to-sky-950/25">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-sky-500 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Auto-Fetch Live Radar</span>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white">
+                            🔥 डेटाबेस से ऑटो-फेच किए गए पात्र उम्मीदवार (Eligible Candidates)
+                        </h2>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1">
+                        जिनमेंबर ने <b>खुद की $100+ ID</b> और अपने डायरेक्ट में कम से कम <b>2 Active Directs ($100 + $100)</b> लगा लिए हैं, उनके नाम, फ़ोन नंबर, अपलाइन लीडर और Direct/Team बिज़नेस यहाँ अपने आप दिखते हैं।
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono bg-sky-500/15 text-sky-300 border border-sky-500/30 px-3 py-1.5 rounded-xl font-bold">
+                        मिले उम्मीदवार: <b id="uiRadarCount">0</b>
+                    </span>
+                </div>
+            </div>
+
+            <div id="eligibleCandidatesRadarGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+                <div class="col-span-full text-center text-gray-500 py-6">डेटाबेस से पात्र लीडर्स स्कैन हो रहे हैं...</div>
+            </div>
+
+            <!-- Optional Manual Add Override (Collapsed/Compact for Special Admin Assignment) -->
+            <details class="mt-4 bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs">
+                <summary class="cursor-pointer font-bold text-amber-300 select-none">
+                    <i class="fa-solid fa-wrench mr-1"></i> मैनुअल वॉलेट से सीधे लीडर जोड़ें (यदि विशेष रूप से जोड़ना हो)
+                </summary>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-3 pt-3 border-t border-slate-800">
+                    <div>
+                        <label class="block text-gray-300 font-bold mb-1">शहर / ग्रुप का नाम *</label>
+                        <input id="inpCityName" type="text" placeholder="जैसे: Ranchi, Patna" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 font-bold mb-1">लीडर का नाम *</label>
+                        <input id="inpLeaderName" type="text" placeholder="पूरा नाम" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div class="lg:col-span-2">
+                        <label class="block text-gray-300 font-bold mb-1">BEP-20 वॉलेट एड्रेस (0x...) *</label>
+                        <input id="inpLeaderWallet" type="text" placeholder="0x... वॉलेट एड्रेस" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 font-mono text-sky-400 focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="addNewCityLeaderManual()" class="w-full gold-btn font-extrabold py-2 px-4 rounded-xl text-xs cursor-pointer">
+                            + Approve Leader
+                        </button>
+                    </div>
+                </div>
+            </details>
+        </section>
+
+        <!-- SECTION 2: APPROVED LEADERS PERFORMANCE (DIRECT vs TEAM BUSINESS + BREAKAWAY + LIVE 10% METER) -->
+        <section class="glass-panel p-5 rounded-2xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-crown text-amber-400"></i> Admin-Approved Leaders (Direct vs Team Business &amp; Live 10% Payout)
+                    </h2>
+                    <p class="text-xs text-gray-400">पहला $1,000 पूरा होने के बाद हर छोटी-बड़ी ID पर लाइव 10% जुड़ता है • Breakaway Sub-Leader होने पर कट-ऑफ के बाद की लाइन अलग गिनी जाती है</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input id="searchCityInput" type="text" oninput="renderAllViews()" placeholder="शहर, नाम या वॉलेट खोजें..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-900/95 text-gray-300 uppercase border-b border-slate-800">
+                        <tr>
+                            <th class="py-3 px-3">शहर / लीडर व संपर्क</th>
+                            <th class="py-3 px-3">Direct (L1) बनाम Team (L2+) बिज़नेस</th>
+                            <th class="py-3 px-3">क्वालिफिकेशन व Breakaway स्थिति</th>
+                            <th class="py-3 px-3 text-sky-300">कुल 10% बना / Paid</th>
+                            <th class="py-3 px-3 text-emerald-400">अभी बकाया (Due USDT)</th>
+                            <th class="py-3 px-3 text-right">पेआउट व कंट्रोल</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leadersTableBody" class="divide-y divide-slate-800/80 bg-slate-950/75">
+                        <tr><td colspan="6" class="py-8 text-center text-gray-500">डेटा लोड हो रहा है...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Separate USDT Payout History Log -->
+        <section class="glass-panel p-5 rounded-2xl">
+            <h3 class="text-sm sm:text-base font-extrabold text-white mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-emerald-400"></i> लीडर 10% USDT पेआउट रिकॉर्ड (Audit Log)
+            </h3>
+            <div id="leaderPayoutHistoryList" class="space-y-2 max-h-60 overflow-y-auto text-xs">
+                <div class="text-gray-500 text-center py-4">अभी तक कोई लीडर USDT पेआउट रिकॉर्ड नहीं है।</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Approve / Promote Modal with City Input -->
+    <div id="approveModal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-md rounded-2xl p-6 border border-amber-400/50 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-crown text-amber-400"></i> लीडर को Approve / Promote करें
+                </h3>
+                <button onclick="document.getElementById('approveModal').style.display='none'" class="text-gray-400 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div id="approveModalDetails" class="bg-slate-950/90 border border-slate-800 p-3.5 rounded-xl text-xs space-y-1.5 text-gray-300"></div>
+            <div class="text-xs">
+                <label class="block text-gray-300 font-bold mb-1">शहर / एरिया का नाम दर्ज करें *</label>
+                <input id="approveModalCityInput" type="text" placeholder="जैसे: Ranchi, Patna, Delhi, Team-Alpha" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button onclick="document.getElementById('approveModal').style.display='none'" class="bg-slate-800 border border-slate-600 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">रद्द करें</button>
+                <button id="btnConfirmApproveLeader" onclick="confirmApproveLeaderFromModal()" class="gold-btn px-5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+                    ✅ Confirm &amp; Approve Leader
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- General Notification Modal -->
+    <div id="infoModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-md rounded-2xl p-6 border border-amber-400/40 text-center space-y-3">
+            <div id="mIcon" class="text-4xl">🔔</div>
+            <h3 id="mTitle" class="text-lg font-extrabold text-white">सूचना</h3>
+            <div id="mBody" class="text-xs text-gray-300 leading-relaxed"></div>
+            <button onclick="document.getElementById('infoModal').style.display='none'" class="gold-btn px-6 py-2 rounded-xl text-xs font-extrabold cursor-pointer">ठीक है (Close)</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBZh-Wg8JK5x4kBCag8zxDXw-eVY_LZmUw",
+            authDomain: "tmpl-cd770.firebaseapp.com",
+            databaseURL: "https://tmpl-cd770-default-rtdb.firebaseio.com/",
+            projectId: "tmpl-cd770",
+            storageBucket: "tmpl-cd770.firebasestorage.app",
+            messagingSenderId: "383728687521",
+            appId: "1:383728687521:web:b3ac6cd7fde979cb8b13e0"
+        };
+
+        const fbApp = initializeApp(firebaseConfig);
+        const db = getDatabase(fbApp);
+        const auth = getAuth(fbApp);
+        signInAnonymously(auth).catch(() => {});
+
+        const MAIN_STATE_NODE = "infinity_pool_v1/state";
+        const LEADER_LEDGER_NODE = "tgip_city_leaders_isolated_v1";
+        const MASTER_ADMIN_WALLET = "0x2760f05248a8377d3fdD86b80A3D48B010d5De95";
+        const USDT_BEP20_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
+        const BSC_CHAIN_ID_HEX = "0x38";
+
+        const INITIAL_UNLOCK_TARGET = 1000; // First $1,000 unlocks live 10% on every small ID
+        const MIN_PAYOUT_USDT = 10;         // Minimum $10 USDT withdrawal threshold
+
+        let mainUsersMap = {};
+        let mainInvestmentRecords = [];
+        let isolatedLeaderState = { leaders: {}, payoutLogs: [] };
+        let connectedWallet = null;
+        let isAuthorizedAdmin = false;
+        let pendingApproveCandidate = null;
+
+        function verifyAdminAuthority(addr) {
+            return Boolean(addr && addr.trim().toLowerCase() === MASTER_ADMIN_WALLET.toLowerCase());
+        }
+
+        function enforceAdminLockScreen(errorMsg = "") {
+            const overlay = document.getElementById('adminSecurityLockOverlay');
+            const errBox = document.getElementById('lockErrorBox');
+            if (isAuthorizedAdmin) {
+                if (overlay) overlay.style.display = 'none';
+            } else {
+                if (overlay) overlay.style.display = 'flex';
+                if (errBox) {
+                    if (errorMsg) {
+                        errBox.innerHTML = errorMsg;
+                        errBox.classList.remove('hidden');
+                    } else {
+                        errBox.classList.add('hidden');
+                    }
+                }
+            }
+        }
+// ... existing code ... -->
+        window.connectAdminWallet = async function() {
+            const eth = window.ethereum || (window.trustwallet && window.trustwallet.ethereum);
+            if (!eth) {
+                enforceAdminLockScreen("⚠️ Web3 Wallet नहीं मिला। कृपया MetaMask या Trust Wallet DApp ब्राउज़र में खोलें।");
+                return;
+            }
+            try {
+                const chainId = await eth.request({ method: 'eth_chainId' });
+                if (chainId !== BSC_CHAIN_ID_HEX && parseInt(chainId, 16) !== 56) {
+                    await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: BSC_CHAIN_ID_HEX }] });
+                }
+                const accounts = await eth.request({ method: 'eth_requestAccounts' });
+                if (accounts && accounts.length > 0) {
+                    const selectedAddr = accounts[0];
+                    if (!verifyAdminAuthority(selectedAddr)) {
+                        connectedWallet = null;
+                        isAuthorizedAdmin = false;
+                        document.getElementById('btnWalletLabel').innerText = "Unauthorized Wallet";
+                        enforceAdminLockScreen(`⛔ <b>Access Denied:</b> यह वॉलेट अधिकृत नहीं है। कृपया सही अधिकृत वॉलेट से कनेक्ट करें।`);
+                        return;
+                    }
+                    connectedWallet = selectedAddr;
+                    isAuthorizedAdmin = true;
+                    document.getElementById('btnWalletLabel').innerText = "Admin: " + connectedWallet.slice(0, 6) + "..." + connectedWallet.slice(-4);
+                    enforceAdminLockScreen();
+                    window.renderAllViews();
+                }
+            } catch (e) {
+                enforceAdminLockScreen("❌ " + escapeHtml(e.message || "वॉलेट कनेक्ट नहीं हो सका।"));
+            }
+        };
+
+        // Auto-detect wallet account switch in MetaMask / Trust Wallet and lock immediately if changed
+        if (window.ethereum && window.ethereum.on) {
+            window.ethereum.on('accountsChanged', (accounts) => {
+                const nextAddr = (accounts && accounts[0]) || "";
+                if (!verifyAdminAuthority(nextAddr)) {
+                    connectedWallet = null;
+                    isAuthorizedAdmin = false;
+                    document.getElementById('btnWalletLabel').innerText = "Connect Master Admin Wallet";
+                    enforceAdminLockScreen("🔒 वॉलेट बदल दिया गया है। जारी रखने के लिए कृपया पुनः Master Admin Wallet से कनेक्ट करें।");
+                }
+            });
+        }
+
+        // Helper: Find nearest approved upline leader above a given wallet
+// ... existing code ... -->
+        window.confirmApproveLeaderFromModal = async function() {
+            if (!isAuthorizedAdmin) { enforceAdminLockScreen(); return; }
+            if (!pendingApproveCandidate) return;
+            const city = document.getElementById('approveModalCityInput').value.trim();
+// ... existing code ... -->
+        window.addNewCityLeaderManual = async function() {
+            if (!isAuthorizedAdmin) { enforceAdminLockScreen(); return; }
+            const city = document.getElementById('inpCityName').value.trim();
+            const name = document.getElementById('inpLeaderName').value.trim();
+// ... existing code ... -->
+        window.removeLeaderFromList = async function(wLower) {
+            if (!isAuthorizedAdmin) { enforceAdminLockScreen(); return; }
+            const leader = isolatedLeaderState.leaders[wLower];
+            if (!leader) return;
+// ... existing code ... -->
+        window.payLeaderUsdtOnChain = async function(wLower, dueUSDT, isUnlocked) {
+            if (!isAuthorizedAdmin) { enforceAdminLockScreen(); return; }
+            if (!isUnlocked) {
+                showAlert("अभी अनलॉक नहीं हुआ है 🔒", "लीडर का शुरुआती <b>$1,000 USDT</b> बिज़नेस पूरा होने के बाद ही 10% अनलॉक होगा।", "⏳");
+                return;
+            }
+// ... existing code ... -->
+        window.recordManualLeaderAdvance = async function(wLower) {
+            if (!isAuthorizedAdmin) { enforceAdminLockScreen(); return; }
+            const leader = isolatedLeaderState.leaders[wLower];
+            if (!leader) return;
+// ... existing code ... -->
