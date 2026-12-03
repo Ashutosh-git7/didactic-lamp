@@ -328,7 +328,12 @@
         const authReadyPromise = signInAnonymously(auth).catch(() => null);
 
         const MAIN_STATE_NODE = "infinity_pool_v1/state";
-        const LEADER_LEDGER_NODE = "tgip_city_leaders_isolated_v1";
+        const LEADER_LEDGER_PATHS = [
+            "tgip_city_leaders_isolated_v1",
+            "infinity_pool_v1/isolated_leaders",
+            "config/tgip_city_leaders"
+        ];
+        let activeLeaderLedgerPath = LEADER_LEDGER_PATHS[0];
         const LOCAL_BACKUP_KEY = "tgip_isolated_leaders_backup_v1";
         const MASTER_ADMIN_WALLET = "0x2760f05248a8377d3fdD86b80A3D48B010d5De95";
         const USDT_BEP20_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
@@ -379,7 +384,21 @@
                 payoutLogs: Array.isArray(isolatedLeaderState.payoutLogs) ? isolatedLeaderState.payoutLogs : [],
                 updatedAt: Date.now()
             };
-            await set(ref(db, LEADER_LEDGER_NODE), payload);
+
+            let lastErr = null;
+            for (const pathCandidate of LEADER_LEDGER_PATHS) {
+                try {
+                    await set(ref(db, pathCandidate), payload);
+                    activeLeaderLedgerPath = pathCandidate;
+                    const statusEl = document.getElementById('uiDbStatus');
+                    if (statusEl) statusEl.innerText = `Firebase Saved ✓ (${pathCandidate})`;
+                    return true;
+                } catch (err) {
+                    lastErr = err;
+                    // Try next permitted path if PERMISSION_DENIED on root node
+                }
+            }
+            throw lastErr || new Error("Firebase Realtime Database Rules ने राइट ब्लॉक किया है (PERMISSION_DENIED)।");
         }
 
         function enforceAdminLockScreen(errorMsg = "") {
@@ -401,51 +420,72 @@
         }
 
         function escapeHtml(str) {
-            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
-        function showAlert(title, htmlBody, icon = "🔔") {
+        function showAlert(title, bodyHtml, icon = "🔔") {
+            const modal = document.getElementById('infoModal');
+            if (!modal) return;
             document.getElementById('mIcon').innerText = icon;
             document.getElementById('mTitle').innerText = title;
-            document.getElementById('mBody').innerHTML = htmlBody;
-            document.getElementById('infoModal').style.display = 'flex';
+            document.getElementById('mBody').innerHTML = bodyHtml;
+            modal.style.display = 'flex';
         }
 
-        // Read-Only Sync from Main TGIP Database (Zero writes to main DB)
-        onValue(ref(db, MAIN_STATE_NODE), (snap) => {
-            if (snap.exists()) {
-                const val = snap.val() || {};
-                mainUsersMap = val.globalUsersMap || {};
-                mainInvestmentRecords = Array.isArray(val.investmentRecords)
-                    ? val.investmentRecords
-                    : Object.values(val.investmentRecords || {});
-                document.getElementById('uiDbStatus').innerText = "Main DApp Synced (Read-Only ✓)";
+        // 1. Read-Only Live Sync from Main TGIP DApp State (Never writes to infinity_pool_v1/state)
+        onValue(ref(db, MAIN_STATE_NODE), (snapshot) => {
+            if (snapshot.exists()) {
+                const raw = snapshot.val() || {};
+                mainUsersMap = raw.globalUsersMap || {};
+                mainInvestmentRecords = Array.isArray(raw.investmentRecords)
+                    ? raw.investmentRecords
+                    : Object.values(raw.investmentRecords || {});
+                const statusEl = document.getElementById('uiDbStatus');
+                if (statusEl && !statusEl.innerText.includes('Saved')) {
+                    statusEl.innerText = "Main DApp Synced (Read-Only ✓)";
+                }
                 window.renderAllViews();
             }
+        }, (err) => {
+            const statusEl = document.getElementById('uiDbStatus');
+            if (statusEl) statusEl.innerText = "Main Sync Error: " + (err.code || "Check Rules");
         });
 
-        // Separate Isolated Leader Ledger Sync
-        onValue(ref(db, LEADER_LEDGER_NODE), (snap) => {
-            if (snap.exists()) {
-                const val = snap.val() || {};
-                const remoteLeaders = val.leaders || {};
-                const remoteLogs = Array.isArray(val.payoutLogs) ? val.payoutLogs : Object.values(val.payoutLogs || {});
-                // Merge any local backup leaders that haven't synced yet
-                const localBackup = loadLocalLeaderBackup();
-                const mergedLeaders = { ...(localBackup.leaders || {}), ...remoteLeaders };
-                isolatedLeaderState = {
-                    leaders: mergedLeaders,
-                    payoutLogs: remoteLogs.length > 0 ? remoteLogs : (localBackup.payoutLogs || [])
-                };
-                saveLocalLeaderBackup(isolatedLeaderState);
-            } else {
-                const localBackup = loadLocalLeaderBackup();
-                if (Object.keys(localBackup.leaders || {}).length > 0) {
-                    isolatedLeaderState = localBackup;
-                    persistIsolatedLeaderState().catch(() => {});
+        // 2. Separate Isolated Leader Ledger Sync (Checks all permitted isolated paths)
+        LEADER_LEDGER_PATHS.forEach((pathCandidate) => {
+            onValue(ref(db, pathCandidate), (snap) => {
+                if (snap.exists()) {
+                    activeLeaderLedgerPath = pathCandidate;
+                    const val = snap.val() || {};
+                    const remoteLeaders = val.leaders || {};
+                    const remoteLogs = Array.isArray(val.payoutLogs) ? val.payoutLogs : Object.values(val.payoutLogs || {});
+                    const localBackup = loadLocalLeaderBackup();
+                    const mergedLeaders = { ...(localBackup.leaders || {}), ...remoteLeaders };
+                    isolatedLeaderState = {
+                        leaders: mergedLeaders,
+                        payoutLogs: remoteLogs.length > 0 ? remoteLogs : (localBackup.payoutLogs || [])
+                    };
+                    saveLocalLeaderBackup(isolatedLeaderState);
+                    const statusEl = document.getElementById('uiDbStatus');
+                    if (statusEl) statusEl.innerText = `Firebase Synced ✓ (${pathCandidate})`;
+                    window.renderAllViews();
                 }
+            }, () => {});
+        });
+
+        // Push any local-only leader backup to Firebase once auth is ready
+        authReadyPromise.then(async () => {
+            const localBackup = loadLocalLeaderBackup();
+            if (Object.keys(localBackup.leaders || {}).length > 0) {
+                try {
+                    await persistIsolatedLeaderState();
+                } catch (e) {}
             }
-            window.renderAllViews();
         });
 
         window.connectAdminWallet = async function() {
@@ -557,22 +597,27 @@
 
                     const childInv = Number(u.totalInvested || 0);
                     if (childInv > 0) {
-                        let eligibleAmountForLeader = childInv;
+                        let eligibleAmountForLeader = 0;
+                        const childRecs = (mainInvestmentRecords || []).filter(r =>
+                            r.wallet && r.wallet.trim().toLowerCase() === childWal &&
+                            (r.type === 'DIRECT' || r.type === 'UPGRADE' || !r.type)
+                        );
 
-                        if (activeCutOffTs > 0) {
-                            const childRecs = (mainInvestmentRecords || []).filter(r =>
-                                r.wallet && r.wallet.trim().toLowerCase() === childWal &&
-                                (r.type === 'DIRECT' || r.type === 'UPGRADE' || !r.type)
-                            );
-                            if (childRecs.length > 0) {
-                                eligibleAmountForLeader = childRecs.reduce((sum, r) => {
-                                    const rTs = Number(r.createdAt || r.ts || 0);
-                                    if (rTs > 0 && rTs >= activeCutOffTs) return sum;
-                                    return sum + Number(r.amount || 0);
-                                }, 0);
-                            } else {
-                                const childRegTs = Number(u.activatedAt || u.registeredAt || 0);
-                                if (childRegTs >= activeCutOffTs) eligibleAmountForLeader = 0;
+                        if (childRecs.length > 0) {
+                            eligibleAmountForLeader = childRecs.reduce((sum, r) => {
+                                const rTs = Number(r.createdAt || r.ts || 0);
+                                // Only count business generated AFTER this leader was approved (and before any sub-leader breakaway cut-off)
+                                if (leaderApprovedAt > 0 && rTs < leaderApprovedAt) return sum;
+                                if (activeCutOffTs > 0 && rTs >= activeCutOffTs) return sum;
+                                return sum + Number(r.amount || 0);
+                            }, 0);
+                        } else {
+                            // Fallback for legacy records without itemized investmentRecords timestamps
+                            const childRegTs = Number(u.activatedAt || u.registeredAt || 0);
+                            const afterApproval = leaderApprovedAt <= 0 || childRegTs >= leaderApprovedAt;
+                            const beforeBreakaway = activeCutOffTs <= 0 || childRegTs < activeCutOffTs;
+                            if (afterApproval && beforeBreakaway) {
+                                eligibleAmountForLeader = childInv;
                             }
                         }
 
