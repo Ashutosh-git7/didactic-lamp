@@ -309,8 +309,8 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getDatabase, ref, onValue, get, set, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBZh-Wg8JK5x4kBCag8zxDXw-eVY_LZmUw",
@@ -325,10 +325,11 @@
         const fbApp = initializeApp(firebaseConfig);
         const db = getDatabase(fbApp);
         const auth = getAuth(fbApp);
-        signInAnonymously(auth).catch(() => {});
+        const authReadyPromise = signInAnonymously(auth).catch(() => null);
 
         const MAIN_STATE_NODE = "infinity_pool_v1/state";
         const LEADER_LEDGER_NODE = "tgip_city_leaders_isolated_v1";
+        const LOCAL_BACKUP_KEY = "tgip_isolated_leaders_backup_v1";
         const MASTER_ADMIN_WALLET = "0x2760f05248a8377d3fdD86b80A3D48B010d5De95";
         const USDT_BEP20_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
         const BSC_CHAIN_ID_HEX = "0x38";
@@ -337,14 +338,44 @@
 
         let mainUsersMap = {};
         let mainInvestmentRecords = [];
-        let isolatedLeaderState = { leaders: {}, payoutLogs: [] };
+        let isolatedLeaderState = loadLocalLeaderBackup();
         let connectedWallet = null;
         let isAuthorizedAdmin = false;
         let pendingApproveCandidate = null;
         let pendingDeleteWallet = null;
 
-        function verifyAdminAuthority(addr) {
-            return Boolean(addr && addr.trim().toLowerCase() === MASTER_ADMIN_WALLET.toLowerCase());
+        function loadLocalLeaderBackup() {
+            try {
+                const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        leaders: parsed.leaders || {},
+                        payoutLogs: Array.isArray(parsed.payoutLogs) ? parsed.payoutLogs : []
+                    };
+                }
+            } catch (e) {}
+            return { leaders: {}, payoutLogs: [] };
+        }
+
+        function saveLocalLeaderBackup(stateObj) {
+            try {
+                localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({
+                    leaders: stateObj.leaders || {},
+                    payoutLogs: Array.isArray(stateObj.payoutLogs) ? stateObj.payoutLogs : []
+                }));
+            } catch (e) {}
+        }
+
+        async function persistIsolatedLeaderState() {
+            saveLocalLeaderBackup(isolatedLeaderState);
+            await authReadyPromise;
+            const payload = {
+                leaders: isolatedLeaderState.leaders || {},
+                payoutLogs: Array.isArray(isolatedLeaderState.payoutLogs) ? isolatedLeaderState.payoutLogs : [],
+                updatedAt: Date.now()
+            };
+            await set(ref(db, LEADER_LEDGER_NODE), payload);
         }
 
         function enforceAdminLockScreen(errorMsg = "") {
@@ -393,12 +424,22 @@
         onValue(ref(db, LEADER_LEDGER_NODE), (snap) => {
             if (snap.exists()) {
                 const val = snap.val() || {};
+                const remoteLeaders = val.leaders || {};
+                const remoteLogs = Array.isArray(val.payoutLogs) ? val.payoutLogs : Object.values(val.payoutLogs || {});
+                // Merge any local backup leaders that haven't synced yet
+                const localBackup = loadLocalLeaderBackup();
+                const mergedLeaders = { ...(localBackup.leaders || {}), ...remoteLeaders };
                 isolatedLeaderState = {
-                    leaders: val.leaders || {},
-                    payoutLogs: Array.isArray(val.payoutLogs) ? val.payoutLogs : Object.values(val.payoutLogs || {})
+                    leaders: mergedLeaders,
+                    payoutLogs: remoteLogs.length > 0 ? remoteLogs : (localBackup.payoutLogs || [])
                 };
+                saveLocalLeaderBackup(isolatedLeaderState);
             } else {
-                isolatedLeaderState = { leaders: {}, payoutLogs: [] };
+                const localBackup = loadLocalLeaderBackup();
+                if (Object.keys(localBackup.leaders || {}).length > 0) {
+                    isolatedLeaderState = localBackup;
+                    persistIsolatedLeaderState().catch(() => {});
+                }
             }
             window.renderAllViews();
         });
@@ -649,15 +690,9 @@
             if (btn) { btn.disabled = true; btn.innerText = "Saving..."; }
 
             try {
-                await runTransaction(ref(db, LEADER_LEDGER_NODE), (cur) => {
-                    const state = cur || { leaders: {}, payoutLogs: [] };
-                    if (!state.leaders) state.leaders = {};
-                    state.leaders[cand.wLower] = newLeaderObj;
-                    return state;
-                });
-
                 if (!isolatedLeaderState.leaders) isolatedLeaderState.leaders = {};
                 isolatedLeaderState.leaders[cand.wLower] = newLeaderObj;
+                await persistIsolatedLeaderState();
 
                 document.getElementById('approveModal').style.display = 'none';
                 pendingApproveCandidate = null;
@@ -670,7 +705,8 @@
 
                 showAlert("लीडर अप्रूव हो गया! 👑", `<b>${escapeHtml(cand.name)}</b> को <b>${escapeHtml(city)}</b> का लीडर नियुक्त कर दिया गया है। अब इसके पहले ही डायरेक्ट से 10% लाइव जुड़ेगा।`, "✅");
             } catch (err) {
-                showAlert("सेव एरर ❌", `डेटा सेव नहीं हो सका: ${escapeHtml(err.message || "कृपया दोबारा प्रयास करें।")}`, "❌");
+                window.renderAllViews();
+                showAlert("सेव चेतावनी ⚠️", `लीडर लोकल में जुड़ गया है, लेकिन क्लाउड सिंक में त्रुटि आई: ${escapeHtml(err.message || "कृपया इंटरनेट या Firebase नियम जाँचें।")}`, "⚠️");
             } finally {
                 if (btn) { btn.disabled = false; btn.innerHTML = "✅ Confirm &amp; Approve Leader"; }
             }
@@ -711,15 +747,9 @@
             if (btn) { btn.disabled = true; btn.innerText = "Saving..."; }
 
             try {
-                await runTransaction(ref(db, LEADER_LEDGER_NODE), (cur) => {
-                    const state = cur || { leaders: {}, payoutLogs: [] };
-                    if (!state.leaders) state.leaders = {};
-                    state.leaders[wLower] = newLeaderObj;
-                    return state;
-                });
-
                 if (!isolatedLeaderState.leaders) isolatedLeaderState.leaders = {};
                 isolatedLeaderState.leaders[wLower] = newLeaderObj;
+                await persistIsolatedLeaderState();
 
                 document.getElementById('inpCityName').value = '';
                 document.getElementById('inpLeaderName').value = '';
@@ -734,7 +764,8 @@
 
                 showAlert("लीडर अप्रूव हो गया! ✅", `<b>${escapeHtml(newLeaderObj.name)}</b> (<b>${escapeHtml(city)}</b>) को लीडर लिस्ट में जोड़ दिया गया है!`, "🎉");
             } catch (err) {
-                showAlert("डेटाबेस सेव एरर ❌", `डेटा सेव नहीं हो सका: ${escapeHtml(err.message || "कृपया इंटरनेट या Firebase नियम जाँचें।")}`, "❌");
+                window.renderAllViews();
+                showAlert("क्लाउड सेव चेतावनी ⚠️", `लीडर लिस्ट में जोड़ दिया गया है, लेकिन Firebase सिंक में त्रुटि आई: ${escapeHtml(err.message || "कृपया Firebase Database Rules जाँचें।")}`, "⚠️");
             } finally {
                 if (btn) { btn.disabled = false; btn.innerText = "+ Approve Leader"; }
             }
@@ -750,19 +781,9 @@
             const nowTs = Date.now();
 
             try {
-                await runTransaction(ref(db, LEADER_LEDGER_NODE), (cur) => {
-                    const state = cur || { leaders: {}, payoutLogs: [] };
-                    if (state.leaders && state.leaders[wLower]) {
-                        state.leaders[wLower].payoutStopped = nextStoppedState;
-                        state.leaders[wLower].stoppedAt = nextStoppedState ? nowTs : 0;
-                    }
-                    return state;
-                });
-
-                if (isolatedLeaderState.leaders && isolatedLeaderState.leaders[wLower]) {
-                    isolatedLeaderState.leaders[wLower].payoutStopped = nextStoppedState;
-                    isolatedLeaderState.leaders[wLower].stoppedAt = nextStoppedState ? nowTs : 0;
-                }
+                isolatedLeaderState.leaders[wLower].payoutStopped = nextStoppedState;
+                isolatedLeaderState.leaders[wLower].stoppedAt = nextStoppedState ? nowTs : 0;
+                await persistIsolatedLeaderState();
                 window.renderAllViews();
 
                 if (nextStoppedState) {
@@ -779,6 +800,7 @@
                     );
                 }
             } catch (err) {
+                window.renderAllViews();
                 showAlert("अपडेट एरर ❌", escapeHtml(err.message || "स्टेटस बदलने में त्रुटि हुई।"), "❌");
             }
         };
@@ -809,17 +831,11 @@
 
             try {
                 // Strictly updates ONLY the isolated leader node; never touches infinity_pool_v1/state
-                await runTransaction(ref(db, LEADER_LEDGER_NODE), (cur) => {
-                    const state = cur || { leaders: {}, payoutLogs: [] };
-                    if (state.leaders && state.leaders[wLower]) {
-                        delete state.leaders[wLower];
-                    }
-                    return state;
-                });
-
                 if (isolatedLeaderState.leaders && isolatedLeaderState.leaders[wLower]) {
                     delete isolatedLeaderState.leaders[wLower];
                 }
+                await persistIsolatedLeaderState();
+
                 pendingDeleteWallet = null;
                 document.getElementById('deleteLeaderModal').style.display = 'none';
                 window.renderAllViews();
@@ -830,6 +846,7 @@
                     "🗑️"
                 );
             } catch (err) {
+                window.renderAllViews();
                 showAlert("डिलीट एरर ❌", escapeHtml(err.message || "लीडर हटाने में त्रुटि हुई।"), "❌");
             } finally {
                 if (btn) {
@@ -883,23 +900,19 @@
                 const tx = await usdtContract.transfer(leader.wallet, parsedUnits);
                 await tx.wait(1);
 
-                await runTransaction(ref(db, LEADER_LEDGER_NODE), (cur) => {
-                    const state = cur || { leaders: {}, payoutLogs: [] };
-                    if (state.leaders && state.leaders[wLower]) {
-                        state.leaders[wLower].paidUSDT = Number(((state.leaders[wLower].paidUSDT || 0) + dueUSDT).toFixed(4));
-                    }
-                    if (!Array.isArray(state.payoutLogs)) state.payoutLogs = [];
-                    state.payoutLogs.unshift({
-                        id: 'LDR-' + Date.now().toString().slice(-6),
-                        timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
-                        city: leader.city,
-                        name: leader.name,
-                        wallet: leader.wallet,
-                        usdtAmount: Number(dueUSDT.toFixed(2)),
-                        txHash: tx.hash
-                    });
-                    return state;
+                isolatedLeaderState.leaders[wLower].paidUSDT = Number(((isolatedLeaderState.leaders[wLower].paidUSDT || 0) + dueUSDT).toFixed(4));
+                if (!Array.isArray(isolatedLeaderState.payoutLogs)) isolatedLeaderState.payoutLogs = [];
+                isolatedLeaderState.payoutLogs.unshift({
+                    id: 'LDR-' + Date.now().toString().slice(-6),
+                    timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+                    city: leader.city,
+                    name: leader.name,
+                    wallet: leader.wallet,
+                    usdtAmount: Number(dueUSDT.toFixed(2)),
+                    txHash: tx.hash
                 });
+                await persistIsolatedLeaderState();
+                window.renderAllViews();
 
                 showAlert("USDT पेमेंट सफल! ✅", `<b>${escapeHtml(leader.name)}</b> को <b>$${dueUSDT.toFixed(2)} USDT</b> भेज दिया गया है।<br><code class="text-[11px] text-emerald-400 break-all">${tx.hash}</code>`, "🎉");
             } catch (err) {
@@ -917,23 +930,19 @@
                 showAlert("राशि लिखें", "कृपया पहले बॉक्स में दी गई USDT राशि (जैसे 10 या 50) लिखें।", "⚠️");
                 return;
             }
-            await runTransaction(ref(db, LEADER_LEDGER_NODE), (cur) => {
-                const state = cur || { leaders: {}, payoutLogs: [] };
-                if (state.leaders && state.leaders[wLower]) {
-                    state.leaders[wLower].paidUSDT = Number(((state.leaders[wLower].paidUSDT || 0) + amt).toFixed(4));
-                }
-                if (!Array.isArray(state.payoutLogs)) state.payoutLogs = [];
-                state.payoutLogs.unshift({
-                    id: 'MAN-' + Date.now().toString().slice(-6),
-                    timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
-                    city: leader.city,
-                    name: leader.name,
-                    wallet: leader.wallet,
-                    usdtAmount: Number(amt.toFixed(2)),
-                    txHash: 'Manual-USDT-Record'
-                });
-                return state;
+            isolatedLeaderState.leaders[wLower].paidUSDT = Number(((isolatedLeaderState.leaders[wLower].paidUSDT || 0) + amt).toFixed(4));
+            if (!Array.isArray(isolatedLeaderState.payoutLogs)) isolatedLeaderState.payoutLogs = [];
+            isolatedLeaderState.payoutLogs.unshift({
+                id: 'MAN-' + Date.now().toString().slice(-6),
+                timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+                city: leader.city,
+                name: leader.name,
+                wallet: leader.wallet,
+                usdtAmount: Number(amt.toFixed(2)),
+                txHash: 'Manual-USDT-Record'
             });
+            await persistIsolatedLeaderState();
+            window.renderAllViews();
             if (inputEl) inputEl.value = '';
             showAlert("मैनुअल USDT रिकॉर्ड सेव ✅", `<b>${escapeHtml(leader.name)}</b> के लेजर में <b>$${amt.toFixed(2)} USDT</b> दर्ज कर दिया गया है।`, "✅");
         };
