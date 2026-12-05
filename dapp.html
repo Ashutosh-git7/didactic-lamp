@@ -1781,8 +1781,8 @@
             UI.showModal('TGIP Referral Link Copied!', `Share this link with your partners! Earn <b>10% ($10/$25), 12% ($50), or 15% ($100+) Direct Bonus</b> + unlock 7 Named Royalty Clubs!<br><br><code class="text-xs text-amber-300 bg-slate-900 p-2 rounded block break-all">${linkText}</code>`, '✅');
         };
 
-        // --- CAPPING GUARD WITH 2X RETURN ENFORCEMENT & SMART AUTO-ROLLOVER ACROSS ACTIVE CLONES ---
-        function creditRecordWithCapGuardOnState(state, targetWalletLower, recordId, rawAmount, incomeType) {
+        // --- CAPPING GUARD WITH 2X RETURN ENFORCEMENT (DIRECT/CLUB ROLLOVER TO ACTIVE CLONES; MATRIX STRICT POSITION CAP) ---
+        function creditRecordWithCapGuardOnState(state, targetWalletLower, recordId, rawAmount, incomeType, allowRolloverToClones = true) {
             const userObj = state.globalUsersMap[targetWalletLower];
             if (!userObj || rawAmount <= 0) {
                 state.protocolOverflowReserve = Number(((state.protocolOverflowReserve || 0) + rawAmount).toFixed(4));
@@ -1796,13 +1796,14 @@
                 return { credited: 0, overflow: rawAmount };
             }
 
-            // Primary target record first, then auto-rollover any remaining bonus into the member's other active Clone/Upgrade IDs before overflowing
             const orderedCandidates = [targetRec];
-            allUserRecs.forEach(r => {
-                if (r.id !== targetRec.id && isRecordActiveFor2x(r)) {
-                    orderedCandidates.push(r);
-                }
-            });
+            if (allowRolloverToClones) {
+                allUserRecs.forEach(r => {
+                    if (r.id !== targetRec.id && isRecordActiveFor2x(r)) {
+                        orderedCandidates.push(r);
+                    }
+                });
+            }
 
             let remainingToCredit = Number(rawAmount);
             let totalCreditedNow = 0;
@@ -2012,7 +2013,7 @@
             const userRecs = (state.investmentRecords || []).filter(r => r.wallet && r.wallet.trim().toLowerCase() === walletLower);
             const activeRec = userRecs.find(r => isRecordActiveFor2x(r)) || userRecs[0];
             if (activeRec) {
-                creditRecordWithCapGuardOnState(state, walletLower, activeRec.id, actualCredit, 'club');
+                creditRecordWithCapGuardOnState(state, walletLower, activeRec.id, actualCredit, 'club', true);
             }
         }
 
@@ -2096,7 +2097,7 @@
                     for (const item of candidates) {
                         const addAmt = Math.min(equalShare, item.room);
                         if (addAmt > 0) {
-                            const res = creditRecordWithCapGuardOnState(state, item.wLower, item.recordId, addAmt, 'pool');
+                            const res = creditRecordWithCapGuardOnState(state, item.wLower, item.recordId, addAmt, 'pool', false);
                             roundSpent = Number((roundSpent + res.credited).toFixed(4));
                             item.room = Number((item.room - res.credited).toFixed(4));
                             creditedMap[item.wLower] = (creditedMap[item.wLower] || 0) + res.credited;
@@ -2197,7 +2198,7 @@
                 const sponsorRecs = (state.investmentRecords || []).filter(r => r.wallet && r.wallet.trim().toLowerCase() === sponsorLower);
                 const activeSponsorRec = sponsorRecs.find(r => isRecordActiveFor2x(r)) || sponsorRecs[0];
                 if (activeSponsorRec) {
-                    creditRecordWithCapGuardOnState(state, sponsorLower, activeSponsorRec.id, directShare, 'direct');
+                    creditRecordWithCapGuardOnState(state, sponsorLower, activeSponsorRec.id, directShare, 'direct', true);
                 } else {
                     state.cappingOverflowPool = Number(((state.cappingOverflowPool || 0) + directShare).toFixed(4));
                 }
@@ -2213,9 +2214,9 @@
                 const candidateWallet = state.globalQueueOrder[searchUpIdx];
                 if (candidateWallet && state.globalUsersMap[candidateWallet]) {
                     const candidateRecs = (state.investmentRecords || []).filter(r => r.wallet && r.wallet.trim().toLowerCase() === candidateWallet.trim().toLowerCase());
-                    let targetCandidateRec = candidateRecs.find(r => Number(r.queuePosition) === Number(candidatePosNum)) || candidateRecs.find(r => isRecordActiveFor2x(r));
+                    const targetCandidateRec = candidateRecs.find(r => Number(r.queuePosition) === Number(candidatePosNum));
                     if (targetCandidateRec && isRecordActiveFor2x(targetCandidateRec)) {
-                        creditRecordWithCapGuardOnState(state, candidateWallet, targetCandidateRec.id, perLevelShare, 'pool');
+                        creditRecordWithCapGuardOnState(state, candidateWallet, targetCandidateRec.id, perLevelShare, 'pool', false);
                         uplinesPaid++;
                     }
                 }
@@ -2233,9 +2234,9 @@
                 const candidateWallet = state.globalQueueOrder[searchDownIdx];
                 if (candidateWallet && state.globalUsersMap[candidateWallet]) {
                     const candidateRecs = (state.investmentRecords || []).filter(r => r.wallet && r.wallet.trim().toLowerCase() === candidateWallet.trim().toLowerCase());
-                    let targetCandidateRec = candidateRecs.find(r => Number(r.queuePosition) === Number(candidatePosNum)) || candidateRecs.find(r => isRecordActiveFor2x(r));
+                    const targetCandidateRec = candidateRecs.find(r => Number(r.queuePosition) === Number(candidatePosNum));
                     if (targetCandidateRec && isRecordActiveFor2x(targetCandidateRec)) {
-                        creditRecordWithCapGuardOnState(state, candidateWallet, targetCandidateRec.id, perLevelShare, 'pool');
+                        creditRecordWithCapGuardOnState(state, candidateWallet, targetCandidateRec.id, perLevelShare, 'pool', false);
                         downlinesPaid++;
                     }
                 }
@@ -2253,11 +2254,11 @@
                 const upWallet = state.globalQueueOrder[reverseUpIdx];
                 if (upWallet && state.globalUsersMap[upWallet]) {
                     const upRecs = (state.investmentRecords || []).filter(r => r.wallet && r.wallet.trim().toLowerCase() === upWallet.trim().toLowerCase());
-                    const upActiveRec = upRecs.find(r => Number(r.queuePosition) === Number(upPosNum)) || upRecs.find(r => isRecordActiveFor2x(r));
+                    const upActiveRec = upRecs.find(r => Number(r.queuePosition) === Number(upPosNum));
                     if (upActiveRec) {
                         const upPerLevelShare = Number((Number(upActiveRec.amount || 0) * 0.01).toFixed(4));
                         if (upPerLevelShare > 0 && isRecordActiveFor2x(newRec)) {
-                            creditRecordWithCapGuardOnState(state, wLower, newRec.id, upPerLevelShare, 'pool');
+                            creditRecordWithCapGuardOnState(state, wLower, newRec.id, upPerLevelShare, 'pool', false);
                         }
                     }
                     uplineContributorsCount++;
