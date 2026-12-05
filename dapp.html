@@ -1781,7 +1781,7 @@
             UI.showModal('TGIP Referral Link Copied!', `Share this link with your partners! Earn <b>10% ($10/$25), 12% ($50), or 15% ($100+) Direct Bonus</b> + unlock 7 Named Royalty Clubs!<br><br><code class="text-xs text-amber-300 bg-slate-900 p-2 rounded block break-all">${linkText}</code>`, '✅');
         };
 
-        // --- CAPPING GUARD WITH 2X RETURN ENFORCEMENT FOR SPECIFIC CLONE / RECORD ---
+        // --- CAPPING GUARD WITH 2X RETURN ENFORCEMENT & SMART AUTO-ROLLOVER ACROSS ACTIVE CLONES ---
         function creditRecordWithCapGuardOnState(state, targetWalletLower, recordId, rawAmount, incomeType) {
             const userObj = state.globalUsersMap[targetWalletLower];
             if (!userObj || rawAmount <= 0) {
@@ -1789,36 +1789,52 @@
                 return { credited: 0, overflow: rawAmount };
             }
 
-            const targetRec = (state.investmentRecords || []).find(r => r.id === recordId && r.wallet && r.wallet.trim().toLowerCase() === targetWalletLower);
+            const allUserRecs = (state.investmentRecords || []).filter(r => r.wallet && r.wallet.trim().toLowerCase() === targetWalletLower);
+            const targetRec = allUserRecs.find(r => r.id === recordId);
             if (!targetRec) {
                 state.protocolOverflowReserve = Number(((state.protocolOverflowReserve || 0) + rawAmount).toFixed(4));
                 return { credited: 0, overflow: rawAmount };
             }
 
-            const target2x = targetRec.target2x || (targetRec.amount * 2);
-            const curEarned = targetRec.earned2x || 0;
-            const roomInMeter = Math.max(0, target2x - curEarned);
+            // Primary target record first, then auto-rollover any remaining bonus into the member's other active Clone/Upgrade IDs before overflowing
+            const orderedCandidates = [targetRec];
+            allUserRecs.forEach(r => {
+                if (r.id !== targetRec.id && isRecordActiveFor2x(r)) {
+                    orderedCandidates.push(r);
+                }
+            });
 
-            let addNow = 0;
-            if (roomInMeter > 0) {
-                addNow = Math.min(rawAmount, roomInMeter);
-                targetRec.earned2x = Number((curEarned + addNow).toFixed(4));
-                if (targetRec.earned2x >= target2x - 0.0001) targetRec.status2x = 'COMPLETED';
+            let remainingToCredit = Number(rawAmount);
+            let totalCreditedNow = 0;
+
+            for (const rec of orderedCandidates) {
+                if (remainingToCredit <= 0.0001) break;
+                const target2x = rec.target2x || (rec.amount * 2);
+                const curEarned = rec.earned2x || 0;
+                const roomInMeter = Math.max(0, target2x - curEarned);
+
+                if (roomInMeter > 0) {
+                    const addNow = Math.min(remainingToCredit, roomInMeter);
+                    rec.earned2x = Number((curEarned + addNow).toFixed(4));
+                    if (rec.earned2x >= target2x - 0.0001) rec.status2x = 'COMPLETED';
+                    totalCreditedNow = Number((totalCreditedNow + addNow).toFixed(4));
+                    remainingToCredit = Number((remainingToCredit - addNow).toFixed(4));
+                }
             }
 
-            if (addNow > 0) {
-                userObj.balance = Number(((userObj.balance || 0) + addNow).toFixed(4));
-                userObj.totalEarned = Number(((userObj.totalEarned || 0) + addNow).toFixed(4));
-                if (incomeType === 'direct' || incomeType === 'club') userObj.directEarned = Number(((userObj.directEarned || 0) + addNow).toFixed(4));
-                else userObj.poolEarned = Number(((userObj.poolEarned || 0) + addNow).toFixed(4));
+            if (totalCreditedNow > 0) {
+                userObj.balance = Number(((userObj.balance || 0) + totalCreditedNow).toFixed(4));
+                userObj.totalEarned = Number(((userObj.totalEarned || 0) + totalCreditedNow).toFixed(4));
+                if (incomeType === 'direct' || incomeType === 'club') userObj.directEarned = Number(((userObj.directEarned || 0) + totalCreditedNow).toFixed(4));
+                else userObj.poolEarned = Number(((userObj.poolEarned || 0) + totalCreditedNow).toFixed(4));
             }
 
-            const overflowAmt = Math.max(0, Number((rawAmount - addNow).toFixed(4)));
+            const overflowAmt = Math.max(0, Number((rawAmount - totalCreditedNow).toFixed(4)));
             if (overflowAmt > 0) {
                 userObj.overflowedToPool = Number(((userObj.overflowedToPool || 0) + overflowAmt).toFixed(4));
                 state.cappingOverflowPool = Number(((state.cappingOverflowPool || 0) + overflowAmt).toFixed(4));
             }
-            return { credited: addNow, overflow: overflowAmt };
+            return { credited: totalCreditedNow, overflow: overflowAmt };
         }
 
         function isRecordActiveFor2x(rec) {
@@ -3801,8 +3817,8 @@
     <!-- ===================================================================== -->
     <!-- INDEPENDENT TEMPLE_DA INSTANT BUY/SELL SWAP MODULE (ZERO-TOUCH ADDON) -->
     <!-- ===================================================================== -->
-    <button type="button" onclick="openTgipInstantSwapModal()" class="fixed bottom-20 sm:bottom-4 left-4 z-[90] gold-btn px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-2xl border border-amber-200/60 transition-transform hover:scale-105 cursor-pointer" title="Instant Buy & Sell Temple_DA (BEP-20)">
-        <i class="fa-solid fa-right-left text-sm"></i>
+    <button type="button" onclick="openTgipInstantSwapModal()" class="fixed bottom-[72px] sm:bottom-4 left-3 sm:left-4 z-[90] gold-btn px-3 py-2 sm:px-4 sm:py-3 rounded-full font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-2xl border border-amber-200/60 transition-transform hover:scale-105 cursor-pointer" title="Instant Buy & Sell Temple_DA (BEP-20)">
+        <i class="fa-solid fa-right-left text-xs sm:text-sm"></i>
         <span>Buy/Sell</span>
     </button>
 
