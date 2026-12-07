@@ -925,7 +925,7 @@
                         <div class="text-[9px] text-gray-400 mt-0.5">$10 (1 Pt) • $25 (2 Pt) • $50 (3 Pt) • $100+ (5 Pt)</div>
                     </div>
                     <div class="bg-slate-950/90 p-3 rounded-xl border border-emerald-500/30">
-                        <div class="text-[10px] text-emerald-300 uppercase font-bold">🎯 Eligible First-Time IDs (Below 2x Cap)</div>
+                        <div class="text-[10px] text-emerald-300 uppercase font-bold">🎯 Eligible First Main IDs (Below 2x Cap)</div>
                         <div id="adminEligible10Count" class="text-xl sm:text-2xl font-extrabold text-emerald-400 font-mono mt-1">0</div>
                         <div id="adminEligibleBreakdownTxt" class="text-[9px] text-gray-400 mt-0.5">$10: 0 | $25: 0 | $50: 0 | $100+: 0 (0 Pts)</div>
                     </div>
@@ -2023,8 +2023,8 @@
             }
         }
 
-        // --- POINT-BASED WEIGHTED OVERFLOW ENGINE (APPLIES RETROACTIVELY TO ALL EXISTING & FUTURE FIRST-TIME MAIN IDs UNTIL 2x COMPLETE) ---
-        // Points: $10 = 1 Pt | $25 = 2 Pts | $50 = 3 Pts | $100+ = 5 Pts
+        // --- POINT-BASED WEIGHTED OVERFLOW ENGINE (SUPPORTS EVERY MEMBER'S FIRST MAIN ID UNTIL ITS 2x IS COMPLETED, REGARDLESS OF UPGRADES OR WITHDRAWALS) ---
+        // Points based on First Main ID Package: $10 = 1 Pt | $25 = 2 Pts | $50 = 3 Pts | $100+ = 5 Pts
         function getEligibleFirstTimeIdsWithPoints(usersMap, recordsList) {
             const eligibleItems = [];
             const tierCounts = { 10: 0, 25: 0, 50: 0, 100: 0 };
@@ -2035,14 +2035,13 @@
                 const wLower = u.wallet.trim().toLowerCase();
 
                 const userRecs = (recordsList || []).filter(r => r.wallet && r.wallet.trim().toLowerCase() === wLower);
-                const hasUpgrade = userRecs.some(r => r.type === 'UPGRADE');
-                if (hasUpgrade) continue;
-
-                const mainRec = userRecs.find(r => r.type === 'DIRECT_PACKAGE') || userRecs[0];
+                // Select the member's very first main activation ID (DIRECT_PACKAGE)
+                const directPkgRecs = userRecs.filter(r => r.type === 'DIRECT_PACKAGE');
+                const mainRec = directPkgRecs.length > 0 ? directPkgRecs[directPkgRecs.length - 1] : userRecs[userRecs.length - 1];
                 if (!mainRec) continue;
 
-                const firstAmt = Number(u.firstPackageAmount || mainRec.amount || u.totalInvested || 0);
-                if (firstAmt <= 0 || Number(u.totalInvested || 0) !== firstAmt) continue;
+                const firstAmt = Number(u.firstPackageAmount || mainRec.amount || 0);
+                if (firstAmt <= 0) continue;
 
                 const target2x = Number(mainRec.target2x || (firstAmt * 2));
                 const earned2x = Number(mainRec.earned2x || 0);
@@ -2429,7 +2428,7 @@
                         currentUserWallet,
                         autoOverflowSummary.totalDistributed.toFixed(2),
                         '#AUTO-OVERFLOW-5',
-                        `👥 <b>100% Point-Wise Credited:</b> ${autoOverflowSummary.membersCreditedCount} First-Time IDs ($10: 1 Pt | $25: 2 Pt | $50: 3 Pt | $100+: 5 Pt)`
+                        `👥 <b>100% Point-Wise Credited:</b> ${autoOverflowSummary.membersCreditedCount} First Main IDs ($10: 1 Pt | $25: 2 Pt | $50: 3 Pt | $100+: 5 Pt)`
                     );
                 }
 
@@ -3390,7 +3389,7 @@
                 return;
             }
             if (totalEligibleAll === 0) {
-                UI.showModal('No Eligible First-Time IDs Found', 'There are currently no active First-Time IDs (without upgrade) below their 2x cap.', 'ℹ️');
+                UI.showModal('No Eligible First Main IDs Found', 'There are currently no active First Main IDs below their 2x cap.', 'ℹ️');
                 return;
             }
 
@@ -3406,7 +3405,7 @@
                 try { refreshDashboardUI(); } catch (e) {}
 
                 if (distResult.totalDistributed > 0) {
-                    const extraMsg = `👥 <b>100% Point-Wise Credited:</b> ${distResult.membersCreditedCount} First-Time IDs ($10: 1 Pt | $25: 2 Pt | $50: 3 Pt | $100+: 5 Pt)\n` +
+                    const extraMsg = `👥 <b>100% Point-Wise Credited:</b> ${distResult.membersCreditedCount} First Main IDs ($10: 1 Pt | $25: 2 Pt | $50: 3 Pt | $100+: 5 Pt)\n` +
                                      `🌊 <b>Remaining Overflow Reserve:</b> $${distResult.remainingPoolAfter.toFixed(2)} USDT`;
                     await sendTelegramAlert(
                         'Point-Wise Overflow Distributed! 🌊',
@@ -3418,7 +3417,7 @@
 
                     UI.showModal(
                         '100% Point-Wise Overflow Distributed! 🎉',
-                        `Successfully distributed <b>$${distResult.totalDistributed.toFixed(2)} USDT</b> across <b>${distResult.membersCreditedCount} eligible First-Time IDs</b> ($10: 1 Pt | $25: 2 Pt | $50: 3 Pt | $100+: 5 Pt)!<br><br>Remaining Overflow Pool Balance: <b class="text-amber-300 font-mono">$${distResult.remainingPoolAfter.toFixed(2)} USDT</b>`,
+                        `Successfully distributed <b>$${distResult.totalDistributed.toFixed(2)} USDT</b> across <b>${distResult.membersCreditedCount} eligible First Main IDs</b> ($10: 1 Pt | $25: 2 Pt | $50: 3 Pt | $100+: 5 Pt)!<br><br>Remaining Overflow Pool Balance: <b class="text-amber-300 font-mono">$${distResult.remainingPoolAfter.toFixed(2)} USDT</b>`,
                         '🌊',
                         '<button onclick="closeModal()" class="gold-btn px-8 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer">Done ✓</button>'
                     );
