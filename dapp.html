@@ -1226,28 +1226,87 @@
                 .replace(/>/g, '&gt;');
         }
 
-        async function deliverTelegramMessageReliable(htmlMessage) {
+        function stripHtmlTagsForTelegram(html) {
+            return String(html || '')
+                .replace(/<a[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/gi, '$2 ($1)')
+                .replace(/<[^>]+>/g, '')
+                .replace(/&amp;/g, '&')
+                .replace(/&lt;/g, '<')
+                .replace(/&gt;/g, '>');
+        }
+
+        // Anti-Drop Sequential Queue so rapid events (Withdrawal + Auto-Reinvest, Buy/Sell, Compound) never hit Telegram 429 rate limits
+        const _tgBroadcastQueue = [];
+        let _tgQueueRunning = false;
+
+        async function _sendSingleTelegramPayload(htmlMessage) {
             const baseApiUrl = `https://api.telegram.org/bot${_TG_K}/sendMessage`;
             try {
                 const res = await fetch(baseApiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ chat_id: _TG_C, text: htmlMessage, parse_mode: 'HTML', disable_web_page_preview: true })
+                    body: JSON.stringify({
+                        chat_id: _TG_C,
+                        text: htmlMessage,
+                        parse_mode: 'HTML',
+                        disable_web_page_preview: true
+                    })
                 });
                 const data = await res.json();
                 if (data && data.ok) return true;
+
+                // Fallback 1: If HTML parse failed or rate-limited, retry cleanly as Plain Text via POST
+                const plainText = stripHtmlTagsForTelegram(htmlMessage);
+                const resPlain = await fetch(baseApiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: _TG_C,
+                        text: plainText,
+                        disable_web_page_preview: true
+                    })
+                });
+                const dataPlain = await resPlain.json();
+                if (dataPlain && dataPlain.ok) return true;
             } catch (e) {}
+
+            // Fallback 2: CORS-safe POST form beacon for strict mobile in-app browsers
             try {
-                const qUrl = `${baseApiUrl}?chat_id=${encodeURIComponent(_TG_C)}&parse_mode=HTML&disable_web_page_preview:true&text=${encodeURIComponent(htmlMessage)}`;
-                const res2 = await fetch(qUrl, { method: 'GET' });
-                const data2 = await res2.json();
-                if (data2 && data2.ok) return true;
-            } catch (e2) {}
-            try {
-                const qUrl = `${baseApiUrl}?chat_id=${encodeURIComponent(_TG_C)}&parse_mode=HTML&disable_web_page_preview:true&text=${encodeURIComponent(htmlMessage)}`;
-                await fetch(qUrl, { mode: 'no-cors' });
+                const formData = new URLSearchParams();
+                formData.append('chat_id', _TG_C);
+                formData.append('text', stripHtmlTagsForTelegram(htmlMessage));
+                formData.append('disable_web_page_preview', 'true');
+                await fetch(baseApiUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData.toString()
+                });
                 return true;
-            } catch (e3) { return false; }
+            } catch (e2) {
+                return false;
+            }
+        }
+
+        async function _processTelegramQueue() {
+            if (_tgQueueRunning) return;
+            _tgQueueRunning = true;
+            while (_tgBroadcastQueue.length > 0) {
+                const item = _tgBroadcastQueue.shift();
+                const ok = await _sendSingleTelegramPayload(item.htmlMessage);
+                if (item.resolve) item.resolve(ok);
+                if (_tgBroadcastQueue.length > 0) {
+                    await new Promise(r => setTimeout(r, 750));
+                }
+            }
+            _tgQueueRunning = false;
+        }
+
+        function deliverTelegramMessageReliable(htmlMessage) {
+            return new Promise((resolve) => {
+                _tgBroadcastQueue.push({ htmlMessage, resolve });
+                _processTelegramQueue();
+            });
         }
 
         async function sendTelegramAlert(actionType, userWallet, amount, txHash, extraDetailsHtml = "") {
@@ -1270,7 +1329,10 @@
             if (actionType.includes('Deposit') || actionType.includes('Activation')) emoji = '📥';
             if (actionType.includes('Upgrade')) emoji = '⭐';
             if (actionType.includes('Withdrawal')) emoji = '📤';
-            if (actionType.includes('Reinvestment') || actionType.includes('Compound')) emoji = '♻️';
+            if (actionType.includes('Reinvestment') || actionType.includes('Auto-Reinvest')) emoji = '🔄';
+            if (actionType.includes('Compound')) emoji = '♻️';
+            if (actionType.includes('Buy')) emoji = '🟢';
+            if (actionType.includes('Sell')) emoji = '🔴';
             if (actionType.includes('Registration')) emoji = '👤';
             if (actionType.includes('Payout')) emoji = '✅';
             if (actionType.includes('Club')) emoji = '👑';
@@ -1294,6 +1356,9 @@
                 `📢 <a href="${TELEGRAM_GROUP_INVITE}">Join Official TGIP Live Proof Group</a>`;
             return await deliverTelegramMessageReliable(htmlMessage);
         }
+
+        // Expose globally so independent Buy/Sell DEX module can also broadcast live trades reliably
+        window.sendTelegramAlertGlobal = sendTelegramAlert;
 
         window.testTelegramBotConnection = async function() {
             if (!currentUserWallet || currentUserWallet.toLowerCase() !== MASTER_WALLET.toLowerCase()) return;
@@ -2600,8 +2665,15 @@
                 localStorage.setItem('tgip_wd_cooldown_ts', Date.now().toString());
                 refreshDashboardUI();
 
-                const withdrawExtraHtml = `🪙 <b>50% Token Payout:</b> ${tokenAmount} Temple_DA ($${netPayoutUSDT.toFixed(2)})\n` + `🔄 <b>50% Auto-Reinvested:</b> $${reinvestUSDT.toFixed(2)} (${reinvResult.recordId} &rarr; Clone Pos #${reinvResult.queuePosition}, 2x Target: $${(reinvestUSDT * 2).toFixed(2)})`;
-                await sendTelegramAlert(`Associate Withdrawal & 50% Reinvestment (${ticketId})`, currentUserWallet, totalWithdrawUSDT.toFixed(2), ticketId, withdrawExtraHtml);
+                const withdrawExtraHtml = `🪙 <b>50% Token Payout:</b> ${tokenAmount} Temple_DA ($${netPayoutUSDT.toFixed(2)})\n` + `🔄 <b>50% Auto-Reinvested:</b> $${reinvestUSDT.toFixed(2)} (${reinvResult.recordId} &rarr; Clone Pos #${reinvResult.queuePosition})`;
+                await sendTelegramAlert(`Associate Withdrawal Request (${ticketId})`, currentUserWallet, totalWithdrawUSDT.toFixed(2), ticketId, withdrawExtraHtml);
+
+                const autoReinvExtraHtml = `🧾 <b>Source Withdrawal:</b> <code>${ticketId}</code>\n` +
+                    `🔢 <b>New Clone Position:</b> #Pos-${reinvResult.queuePosition}\n` +
+                    `🎯 <b>New 2x Capping Meter:</b> $${(reinvestUSDT * 2).toFixed(2)} USDT\n` +
+                    `💧 <b>40% LP:</b> $${reinvResult.poolShare.toFixed(2)} | 🤝 <b>Direct:</b> $${reinvResult.directShare.toFixed(2)} | 🌐 <b>40% Matrix:</b> $${reinvResult.teamTotalShare.toFixed(2)}`;
+                await sendTelegramAlert(`50% Auto-Reinvestment Clone Active (${reinvResult.recordId})`, currentUserWallet, reinvestUSDT.toFixed(2), reinvResult.recordId, autoReinvExtraHtml);
+
                 UI.showModal(`Withdrawal (${ticketId}) & New Clone 2x Meter (${reinvResult.recordId})!`, `<div class="text-left bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 text-xs"><div class="flex justify-between border-b border-slate-800 pb-1.5"><span class="text-gray-400">Withdrawal Ticket:</span><span class="font-bold text-amber-400 font-mono">${ticketId}</span></div><div class="flex justify-between border-b border-slate-800 pb-1.5"><span class="text-gray-400">50% Token Payout (Admin Queue):</span><span class="font-bold text-emerald-400 font-mono">${tokenAmount} T_DA ($${netPayoutUSDT.toFixed(2)})</span></div><div class="flex justify-between border-b border-slate-800 pb-1.5"><span class="text-gray-400">50% Auto-Reinvested Clone ID:</span><span class="font-bold text-sky-400 font-mono">${reinvResult.recordId} (Pos #${reinvResult.queuePosition} • 2x: $${(reinvestUSDT * 2).toFixed(2)})</span></div><div class="flex justify-between"><span class="text-gray-400">Reinvest Split (40/10-15/40):</span><span class="font-bold text-gray-200 font-mono">LP $${reinvResult.poolShare.toFixed(2)} | Ref $${reinvResult.directShare.toFixed(2)} | Team $${reinvResult.teamTotalShare.toFixed(2)}</span></div></div>`, '🧾', `<div class="flex flex-wrap justify-center gap-2"><a href="${TELEGRAM_GROUP_INVITE}" target="_blank" class="tg-btn px-5 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5"><i class="fa-brands fa-telegram"></i> View Proof on Telegram</a><button onclick="closeModal()" class="gold-btn px-6 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">Done ✓</button></div>`);
             } finally {
                 isWithdrawalInProgress = false;
@@ -4233,6 +4305,18 @@
 
                     statusEl.innerText = "Confirming on BNB Smart Chain...";
                     await swapTx.wait(1);
+
+                    const estOutFormatted = document.getElementById("swapAmountOutInput").value || "0.00";
+                    const usdtTradeVal = isBuy ? parseFloat(safeAmtStr).toFixed(2) : parseFloat(estOutFormatted || "0").toFixed(2);
+                    const tdaTradeVal = isBuy ? estOutFormatted : parseFloat(safeAmtStr).toFixed(2);
+
+                    if (typeof window.sendTelegramAlertGlobal === "function") {
+                        const dexTitle = isBuy ? "Temple_DA Live DEX Buy (USDT → T_DA)" : "Temple_DA Live DEX Sell (T_DA → USDT)";
+                        const dexExtra = isBuy
+                            ? `🟢 <b>Bought:</b> ${tdaTradeVal} Temple_DA\n💵 <b>Paid:</b> $${usdtTradeVal} USDT (PancakeSwap BEP-20)`
+                            : `🔴 <b>Sold:</b> ${tdaTradeVal} Temple_DA\n💵 <b>Received:</b> ~$${usdtTradeVal} USDT (PancakeSwap BEP-20)`;
+                        await window.sendTelegramAlertGlobal(dexTitle, swapUserAddr, usdtTradeVal, swapTx.hash, dexExtra);
+                    }
 
                     statusEl.innerHTML = `<span class="text-emerald-400 font-bold">Swap Completed! ✓</span> <a href="https://bscscan.com/tx/${swapTx.hash}" target="_blank" class="underline text-sky-400">View BscScan</a>`;
                     document.getElementById("swapAmountInInput").value = "";
