@@ -29,23 +29,32 @@
             background: linear-gradient(135deg, #FFD700 0%, #F59E0B 100%);
             color: #060913;
             box-shadow: 0 4px 18px rgba(245, 158, 11, 0.35);
+            transition: all 0.2s ease;
         }
         .gold-btn:hover {
             background: linear-gradient(135deg, #FDE047 0%, #FBBF24 100%);
+            transform: translateY(-1px);
         }
         .usdt-btn {
             background: linear-gradient(135deg, #10B981 0%, #059669 100%);
             color: #ffffff;
             box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35);
+            transition: all 0.2s ease;
         }
         .usdt-btn:hover {
             background: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+            transform: translateY(-1px);
         }
         .gold-gradient-text {
             background: linear-gradient(90deg, #FFD700, #F59E0B, #FDE047);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+        /* Custom sleek scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #060913; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -58,13 +67,13 @@
             </div>
             <div class="space-y-1.5">
                 <span class="text-[10px] font-extrabold uppercase tracking-widest bg-rose-500/20 text-rose-300 border border-rose-500/30 px-3 py-1 rounded-full">
-                    Restricted Access
+                    Restricted Master Admin Access
                 </span>
                 <h2 class="text-xl sm:text-2xl font-extrabold gold-gradient-text pt-1">
                     TGIP Leader Command Center
                 </h2>
                 <p class="text-xs text-gray-400 leading-relaxed">
-                    आगे बढ़ने के लिए कृपया अधिकृत वॉलेट से कनेक्ट करें।
+                    आगे बढ़ने के लिए कृपया अधिकृत Master Admin Wallet से कनेक्ट करें।
                 </p>
             </div>
 
@@ -80,11 +89,11 @@
     <div class="bg-emerald-950/90 border-b border-emerald-500/30 px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 text-emerald-300 font-bold">
             <i class="fa-solid fa-shield-halved text-amber-400"></i>
-            <span>100% Isolated Admin Leader Tracker: मुख्य TGIP DApp डेटाबेस में कोई बदलाव नहीं करता (Read-Only Sync ✓)</span>
+            <span>100% Isolated Admin Promoter Tracker: मुख्य TGIP DApp डेटाबेस में कोई बदलाव नहीं होता (Read-Only Sync ✓)</span>
         </div>
         <div class="flex items-center gap-3 font-mono text-[11px]">
-            <span class="text-amber-300 font-bold">Admin-Selected Only | Stop/Resume Payout | Breakaway Cut-Off</span>
-            <span id="uiDbStatus" class="text-sky-400">Connecting Firebase...</span>
+            <span class="text-amber-300 font-bold hidden sm:inline">Step 1: Admin Select → Step 2: $100 Self + $1000 Team = Proper Promoter</span>
+            <span id="uiDbStatus" class="text-sky-400 bg-slate-950/80 px-2.5 py-0.5 rounded-full border border-sky-500/30">Connecting Firebase...</span>
         </div>
     </div>
 
@@ -92,11 +101,14 @@
     <header class="glass-panel sticky top-0 z-40 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-amber-500/20">
         <div>
             <h1 class="text-lg sm:text-2xl font-extrabold gold-gradient-text tracking-tight">
-                TGIP ADMIN-SELECTED 10% BREAKAWAY LEADER CENTER
+                TGIP ADMIN PROMOTER COMMAND CENTER
             </h1>
-            <p class="text-xs text-gray-400">Self $100+ Radar &amp; Manual Add • पहले ही Direct से 10% USDT • Stop/Resume Payout • Breakaway Cut-Off • Safe Delete</p>
+            <p class="text-xs text-gray-400">नाम या मोबाइल से खोजें • Step 1 Select → Step 2 ($100 Self + $1000 Team) Proper Promoter • 10% Live • Safe Delete</p>
         </div>
         <div class="flex items-center gap-2.5">
+            <button onclick="forceCloudSyncNow()" class="bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-sky-300 font-bold px-3.5 py-2.5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer" title="Firebase Cloud Sync Refresh">
+                <i class="fa-solid fa-rotate"></i> Sync Cloud
+            </button>
             <button id="btnConnectAdmin" onclick="connectAdminWallet()" class="gold-btn font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-wallet"></i> <span id="btnWalletLabel">Connect Master Admin Wallet</span>
             </button>
@@ -106,87 +118,96 @@
     <!-- Main Container -->
     <main class="container mx-auto px-4 py-6 flex-grow space-y-6">
 
-        <!-- 4 Core Rules Strip -->
-        <div class="glass-panel p-4 rounded-2xl border-l-4 border-l-amber-400 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <!-- Simple 3-Step Rule Bar -->
+        <div class="glass-panel p-4 rounded-2xl border-l-4 border-l-amber-400 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
-                <div class="text-amber-300 font-extrabold mb-1"><i class="fa-solid fa-user-shield mr-1"></i> 1. केवल Admin-Selected लीडर</div>
-                <p class="text-gray-300">कोई भी अपने आप लीडर नहीं बनेगा। आप Radar से या मैनुअल वॉलेट डालकर जिसे <b>Approve</b> करेंगे वही लीडर बनेगा।</p>
+                <div class="text-amber-300 font-extrabold mb-1"><i class="fa-solid fa-1 mr-1"></i> Step 1: Admin Selection (ट्रायल लिस्ट)</div>
+                <p class="text-gray-300">आप किसी भी यूज़र को उसके <b>नाम, मोबाइल या वॉलेट</b> से खोजकर लिस्ट में शामिल कर सकते हैं—और पसंद न आने पर Step 1 से ही कभी भी <b>Remove (लिस्ट से बाहर)</b> कर सकते हैं।</p>
             </div>
             <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
-                <div class="text-emerald-400 font-extrabold mb-1"><i class="fa-solid fa-bolt mr-1"></i> 2. पहले ही Direct से लाइव 10%</div>
-                <p class="text-gray-300">अप्रूव होते ही <b>पहले ही डायरेक्ट</b> व टीम की हर छोटी-बड़ी ID पर <b>तुरंत 10% USDT</b> जुड़ता है (Min $10 विड्रॉल)।</p>
+                <div class="text-emerald-400 font-extrabold mb-1"><i class="fa-solid fa-2 mr-1"></i> Step 2: Proper Promoter Qualification</div>
+                <p class="text-gray-300">लिस्ट में जुड़ने के बाद <b>$100 Self ID</b> और <b>$1,000 Direct + Team बिज़नेस</b> पूरा होते ही वह <b>Proper Promoter ✅</b> बनेगा और <b>10% USDT पेआउट</b> अनलॉक होगा।</p>
             </div>
             <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
-                <div class="text-sky-400 font-extrabold mb-1"><i class="fa-solid fa-code-branch mr-1"></i> 3. Breakaway / Cut-Off नियम</div>
-                <p class="text-gray-300">यदि किसी लीडर (A) की टीम से किसी (B) को नया लीडर बनाया जाता है, तो कट-ऑफ के बाद B की लाइन का बिज़नेस B को मिलेगा।</p>
-            </div>
-            <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
-                <div class="text-rose-400 font-extrabold mb-1"><i class="fa-solid fa-hand mr-1"></i> 4. Stop Payout व Safe Delete</div>
-                <p class="text-gray-300">आप बिना डिलीट किए किसी भी लीडर का <b>पेमेंट कभी भी Stop / Resume</b> कर सकते हैं, या मुख्य डेटाबेस को छुए बिना Delete कर सकते हैं।</p>
+                <div class="text-sky-400 font-extrabold mb-1"><i class="fa-solid fa-shield-halved mr-1"></i> Breakaway, Stop/Resume &amp; 100% Safe</div>
+                <p class="text-gray-300">नीचे नया लीडर बनने पर <b>Breakaway Cut-Off</b> लागू होगा। पेमेंट कभी भी <b>Stop/Resume</b> या <b>Remove</b> करें—मुख्य DApp डेटाबेस में कुछ नहीं बदलेगा।</p>
             </div>
         </div>
 
         <!-- Summary KPI Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div class="glass-panel p-4 rounded-2xl border-t-2 border-t-amber-400">
-                <div class="text-[11px] text-gray-400 uppercase font-bold">Admin Approved Leaders</div>
-                <div id="kpiTotalLeaders" class="text-2xl sm:text-3xl font-extrabold text-white font-mono mt-1">0</div>
-                <div class="text-[11px] text-amber-300 mt-0.5">अधिकृत लीडर लिस्ट</div>
+                <div class="text-[11px] text-gray-400 uppercase font-bold">Selected / Proper Promoters</div>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span id="kpiTotalLeaders" class="text-2xl sm:text-3xl font-extrabold text-white font-mono">0</span>
+                    <span id="kpiQualifiedCount" class="text-xs font-bold text-emerald-400 font-mono">(0 Proper ✓)</span>
+                </div>
+                <div class="text-[11px] text-amber-300 mt-0.5">Admin द्वारा चुनी गई लिस्ट</div>
             </div>
             <div class="glass-panel p-4 rounded-2xl border-t-2 border-t-emerald-400">
-                <div class="text-[11px] text-gray-400 uppercase font-bold">कुल नेट लीडर बिज़नेस</div>
+                <div class="text-[11px] text-gray-400 uppercase font-bold">कुल नेट प्रमोटर्स बिज़नेस</div>
                 <div id="kpiTeamBusiness" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono mt-1">$0.00</div>
-                <div class="text-[11px] text-gray-400 mt-0.5">Breakaway समायोजन के बाद</div>
+                <div class="text-[11px] text-gray-400 mt-0.5">Direct + Team (Breakaway के बाद)</div>
             </div>
             <div class="glass-panel p-4 rounded-2xl border-t-2 border-t-sky-400">
                 <div class="text-[11px] text-gray-400 uppercase font-bold">कुल दिया जा चुका USDT</div>
                 <div id="kpiTotalPaid" class="text-2xl sm:text-3xl font-extrabold text-sky-400 font-mono mt-1">$0.00</div>
-                <div class="text-[11px] text-gray-400 mt-0.5">Paid to Leaders</div>
+                <div class="text-[11px] text-gray-400 mt-0.5">Paid to Proper Promoters</div>
             </div>
             <div class="glass-panel p-4 rounded-2xl border-t-2 border-t-rose-400">
-                <div class="text-[11px] text-gray-400 uppercase font-bold">अभी देने योग्य (Active Due)</div>
+                <div class="text-[11px] text-gray-400 uppercase font-bold">अभी देने योग्य (Qualified Due)</div>
                 <div id="kpiPendingBonus" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono mt-1">$0.00</div>
-                <div class="text-[11px] text-amber-300 mt-0.5">Stopped लीडर्स को छोड़कर</div>
+                <div class="text-[11px] text-amber-300 mt-0.5">Proper Promoters का बकाया</div>
             </div>
         </div>
 
-        <!-- SECTION 1: AUTO-FETCH CANDIDATES RADAR (Self $100+ ID) & MANUAL ADD -->
+        <!-- SECTION 1: UNIVERSAL USER SEARCH BY NAME / MOBILE / WALLET & ADD TO STEP 1 -->
         <section class="glass-panel p-5 rounded-2xl border-2 border-sky-500/40 bg-gradient-to-r from-slate-950 via-slate-900 to-sky-950/25">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="bg-sky-500 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Auto-Fetch Live Radar</span>
+                        <span class="bg-sky-500 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Easy User Search</span>
                         <h2 class="text-base sm:text-lg font-extrabold text-white">
-                            🔥 $100+ सेल्फ ID वाले मेंबर्स (Admin Approval के लिए)
+                            🔍 किसी भी यूज़र को नाम या मोबाइल नंबर से खोजें और Step 1 में जोड़ें
                         </h2>
                     </div>
                     <p class="text-xs text-gray-400 mt-1">
-                        जिन मेंबर्स ने <b>खुद की $100+ की ID</b> लगा ली है (भले ही अभी 0 डायरेक्ट हों), वे यहाँ दिखेंगे—किसे लीडर बनाना है और किसे नहीं, यह पूरी तरह आपकी अथॉरिटी है।
+                        मुख्य TGIP डेटाबेस के <b>किसी भी यूज़र</b> का नाम, मोबाइल नंबर या वॉलेट लिखें—उसकी पूरी डिटेल तुरंत आ जाएगी और 1 क्लिक में लिस्ट में जुड़ जाएगा।
                     </p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-xs font-mono bg-sky-500/15 text-sky-300 border border-sky-500/30 px-3 py-1.5 rounded-xl font-bold">
-                        मिले मेंबर्स: <b id="uiRadarCount">0</b>
+                    <span class="text-xs font-mono bg-sky-500/15 text-sky-300 border border-sky-500/30 px-3 py-1.5 rounded-xl font-bold whitespace-nowrap">
+                        कुल DApp यूज़र्स: <b id="uiTotalDbUsersCount">0</b>
                     </span>
                 </div>
             </div>
 
-            <div id="eligibleCandidatesRadarGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
-                <div class="col-span-full text-center text-gray-500 py-6">डेटाबेस से $100+ मेंबर्स स्कैन हो रहे हैं...</div>
+            <!-- Big Easy Search Input -->
+            <div class="relative mb-4">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-sky-400 text-sm"></i>
+                <input id="radarSearchInput" type="text" oninput="debouncedRenderAllViews()" placeholder="यहाँ यूज़र का नाम (जैसे: Rahul), मोबाइल नंबर (जैसे: 98765...) या वॉलेट एड्रेस लिखें..." class="w-full bg-slate-950 border-2 border-sky-500/40 focus:border-amber-400 rounded-xl pl-10 pr-24 py-3 text-sm text-white placeholder-gray-500 focus:outline-none">
+                <button onclick="document.getElementById('radarSearchInput').value=''; renderAllViews();" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded-lg cursor-pointer">
+                    Clear
+                </button>
             </div>
 
-            <!-- Direct Manual Add Box (Always Visible for Easy Admin Assignment) -->
-            <div class="mt-5 bg-slate-950/90 border border-amber-500/30 rounded-xl p-4 text-xs">
-                <div class="font-extrabold text-amber-300 mb-2.5 flex items-center gap-1.5">
-                    <i class="fa-solid fa-user-plus"></i> मैनुअल वॉलेट से सीधे लीडर / प्रमोटर जोड़ें (बिना किसी डायरेक्ट शर्त के)
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div id="eligibleCandidatesRadarGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs max-h-[420px] overflow-y-auto pr-1">
+                <div class="col-span-full text-center text-gray-500 py-6">डेटाबेस से मेंबर्स लोड हो रहे हैं...</div>
+            </div>
+
+            <!-- Direct Manual Add Box (Collapsible / Simple) -->
+            <details class="mt-4 bg-slate-950/90 border border-amber-500/30 rounded-xl p-3.5 text-xs">
+                <summary class="font-extrabold text-amber-300 cursor-pointer flex items-center justify-between">
+                    <span><i class="fa-solid fa-user-plus mr-1.5"></i> यदि यूज़र सर्च में न मिले तो मैनुअल वॉलेट एड्रेस से सीधे जोड़ें</span>
+                    <span class="text-[10px] text-gray-400 underline">खोलें / बंद करें</span>
+                </summary>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-3 pt-3 border-t border-slate-800">
                     <div>
                         <label class="block text-gray-300 font-bold mb-1">शहर / ग्रुप का नाम *</label>
                         <input id="inpCityName" type="text" placeholder="जैसे: Ranchi, Patna" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div>
-                        <label class="block text-gray-300 font-bold mb-1">लीडर का नाम *</label>
+                        <label class="block text-gray-300 font-bold mb-1">प्रमोटर्स का नाम *</label>
                         <input id="inpLeaderName" type="text" placeholder="पूरा नाम" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div class="lg:col-span-2">
@@ -195,24 +216,29 @@
                     </div>
                     <div class="flex items-end">
                         <button id="btnManualAddLeader" onclick="addNewCityLeaderManual()" class="w-full gold-btn font-extrabold py-2.5 px-4 rounded-xl text-xs cursor-pointer">
-                            + Approve Leader
+                            + Step 1 में जोड़ें
                         </button>
                     </div>
                 </div>
-            </div>
+            </details>
         </section>
 
-        <!-- SECTION 2: APPROVED LEADERS PERFORMANCE (DIRECT vs TEAM BUSINESS + STOP/RESUME PAYOUT + SAFE DELETE) -->
+        <!-- SECTION 2: SELECTED & PROPER PROMOTERS LIST (QUALIFICATION TRACKER + PAYOUT + STOP + SAFE DELETE) -->
         <section id="approvedLeadersTableSection" class="glass-panel p-5 rounded-2xl">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
                     <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-crown text-amber-400"></i> Admin-Approved Leaders (Direct vs Team Business &amp; Payout Control)
+                        <i class="fa-solid fa-crown text-amber-400"></i> Selected &amp; Proper Promoters List
                     </h2>
-                    <p class="text-xs text-gray-400">पहले ही Direct से लाइव 10% • आप किसी भी लीडर का पेमेंट कभी भी <b>Stop / Resume</b> कर सकते हैं या <b>Delete</b> कर सकते हैं</p>
+                    <p class="text-xs text-gray-400"><b>$100 Self + $1,000 Direct+Team</b> पूरा होते ही Proper Promoter ✅ बनेगा • पसंद न आने पर Step 1 से ही कभी भी <b>Remove</b> करें</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <input id="searchCityInput" type="text" oninput="renderAllViews()" placeholder="शहर, नाम या वॉलेट खोजें..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <select id="filterPromoterStatus" onchange="renderAllViews()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <option value="ALL">सभी दिखाएँ (All)</option>
+                        <option value="QUALIFIED">केवल Proper Promoter ✅</option>
+                        <option value="PENDING">केवल Step 1 Pending ⏳</option>
+                    </select>
+                    <input id="searchCityInput" type="text" oninput="debouncedRenderAllViews()" placeholder="शहर, नाम, मोबाइल या वॉलेट..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
                 </div>
             </div>
 
@@ -220,12 +246,12 @@
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-900/95 text-gray-300 uppercase border-b border-slate-800">
                         <tr>
-                            <th class="py-3 px-3">शहर / लीडर व संपर्क</th>
-                            <th class="py-3 px-3">Direct (L1) बनाम Team (L2+) बिज़नेस</th>
-                            <th class="py-3 px-3">पेआउट स्टेटस व Breakaway स्थिति</th>
-                            <th class="py-3 px-3 text-sky-300">कुल 10% बना / Paid</th>
-                            <th class="py-3 px-3 text-emerald-400">अभी बकाया (Due USDT)</th>
-                            <th class="py-3 px-3 text-right">पेआउट, Stop व Delete कंट्रोल</th>
+                            <th class="py-3 px-3">शहर / नाम, मोबाइल व समय</th>
+                            <th class="py-3 px-3">Qualification प्रोग्रेस ($100 Self + $1000 Team)</th>
+                            <th class="py-3 px-3">प्रमोटर्स स्टेटस व Breakaway</th>
+                            <th class="py-3 px-3 text-sky-300">10% कमीशन / Paid</th>
+                            <th class="py-3 px-3 text-emerald-400">बकाया (Due USDT)</th>
+                            <th class="py-3 px-3 text-right">पेआउट, Stop व Remove कंट्रोल</th>
                         </tr>
                     </thead>
                     <tbody id="leadersTableBody" class="divide-y divide-slate-800/80 bg-slate-950/75">
@@ -238,21 +264,21 @@
         <!-- Separate USDT Payout History Log -->
         <section class="glass-panel p-5 rounded-2xl">
             <h3 class="text-sm sm:text-base font-extrabold text-white mb-3 flex items-center gap-2">
-                <i class="fa-solid fa-clock-rotate-left text-emerald-400"></i> लीडर 10% USDT पेआउट रिकॉर्ड (Audit Log)
+                <i class="fa-solid fa-clock-rotate-left text-emerald-400"></i> प्रमोटर्स 10% USDT पेआउट रिकॉर्ड (Audit Log)
             </h3>
             <div id="leaderPayoutHistoryList" class="space-y-2 max-h-60 overflow-y-auto text-xs">
-                <div class="text-gray-500 text-center py-4">अभी तक कोई लीडर USDT पेआउट रिकॉर्ड नहीं है।</div>
+                <div class="text-gray-500 text-center py-4">अभी तक कोई प्रमोटर्स USDT पेआउट रिकॉर्ड नहीं है।</div>
             </div>
         </section>
 
     </main>
 
-    <!-- Approve / Promote Modal with City Input -->
+    <!-- Select / Add to Step 1 Modal with City Input -->
     <div id="approveModal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
         <div class="glass-panel w-full max-w-md rounded-2xl p-6 border border-amber-400/50 space-y-4">
             <div class="flex items-center justify-between">
                 <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-crown text-amber-400"></i> लीडर को Approve / Promote करें
+                    <i class="fa-solid fa-user-check text-amber-400"></i> Step 1: प्रमोटर्स लिस्ट में शामिल करें
                 </h3>
                 <button onclick="document.getElementById('approveModal').style.display='none'" class="text-gray-400 hover:text-white cursor-pointer">
                     <i class="fa-solid fa-times"></i>
@@ -263,21 +289,24 @@
                 <label class="block text-gray-300 font-bold mb-1">शहर / एरिया का नाम दर्ज करें *</label>
                 <input id="approveModalCityInput" type="text" placeholder="जैसे: Ranchi, Patna, Delhi, Team-Alpha" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
             </div>
+            <div class="bg-sky-950/50 border border-sky-500/30 p-2.5 rounded-xl text-[11px] text-sky-300">
+                <b>नियम:</b> लिस्ट में शामिल होने के बाद <b>$100 Self ID</b> व <b>$1,000 Direct+Team बिज़नेस</b> पूरा होने पर यह <b>Proper Promoter</b> बनेगा। आप Step 1 से ही कभी भी इन्हें <b>Remove (लिस्ट से बाहर)</b> कर सकते हैं।
+            </div>
             <div class="flex justify-end gap-2 pt-1">
                 <button onclick="document.getElementById('approveModal').style.display='none'" class="bg-slate-800 border border-slate-600 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">रद्द करें</button>
                 <button id="btnConfirmApproveLeader" onclick="confirmApproveLeaderFromModal()" class="gold-btn px-5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
-                    ✅ Confirm &amp; Approve Leader
+                    ✅ Step 1 में शामिल करें
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Safe Delete Leader Confirmation Modal (100% Isolated from Main DApp DB) -->
+    <!-- Safe Remove Promoter Confirmation Modal (100% Isolated from Main DApp DB) -->
     <div id="deleteLeaderModal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
         <div class="glass-panel w-full max-w-md rounded-2xl p-6 border-2 border-rose-500/50 space-y-4">
             <div class="flex items-center justify-between">
                 <h3 class="text-lg font-extrabold text-rose-400 flex items-center gap-2">
-                    <i class="fa-solid fa-trash-can"></i> लीडर पोजीशन से हटाएँ (Delete)
+                    <i class="fa-solid fa-user-minus"></i> प्रमोटर्स लिस्ट से हटाएँ (Safe Remove)
                 </h3>
                 <button onclick="document.getElementById('deleteLeaderModal').style.display='none'" class="text-gray-400 hover:text-white cursor-pointer">
                     <i class="fa-solid fa-times"></i>
@@ -286,12 +315,12 @@
             <div id="deleteLeaderDetails" class="bg-slate-950/90 border border-slate-800 p-3.5 rounded-xl text-xs space-y-1.5 text-gray-300"></div>
             <div class="bg-emerald-950/50 border border-emerald-500/30 p-3 rounded-xl text-[11px] text-emerald-300 flex items-start gap-2">
                 <i class="fa-solid fa-shield-halved text-amber-400 mt-0.5"></i>
-                <span><b>100% सुरक्षित:</b> यहाँ से डिलीट करने पर केवल इसी लीडर ट्रैकर लिस्ट से इनकी लीडर पोजीशन हटेगी। मुख्य TGIP DApp डेटाबेस, इनकी ID, टीम या वॉलेट बैलेंस में कोई छेड़छाड़ नहीं होगी।</span>
+                <span><b>100% सुरक्षित (कोई डेटा डिलीट नहीं होगा):</b> यहाँ से Remove करने पर केवल इसी प्रमोटर्स ट्रैकर लिस्ट से इनका नाम हटेगा। मुख्य TGIP DApp डेटाबेस, इनकी ID, टीम या वॉलेट बैलेंस पूरी तरह सुरक्षित रहेगा।</span>
             </div>
             <div class="flex justify-end gap-2 pt-1">
                 <button onclick="document.getElementById('deleteLeaderModal').style.display='none'" class="bg-slate-800 border border-slate-600 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">रद्द करें</button>
                 <button id="btnConfirmDeleteLeader" onclick="confirmDeleteLeaderFromModal()" class="bg-rose-600 hover:bg-rose-500 text-white px-5 py-2 rounded-xl text-xs font-extrabold cursor-pointer shadow-lg flex items-center gap-1.5">
-                    <i class="fa-solid fa-trash-can"></i> हाँ, लीडर लिस्ट से Delete करें
+                    <i class="fa-solid fa-user-minus"></i> हाँ, लिस्ट से Remove करें
                 </button>
             </div>
         </div>
@@ -309,9 +338,10 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getDatabase, ref, onValue, get, set, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getDatabase, ref, onValue, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
+        // Firebase Configuration
         const firebaseConfig = {
             apiKey: "AIzaSyBZh-Wg8JK5x4kBCag8zxDXw-eVY_LZmUw",
             authDomain: "tmpl-cd770.firebaseapp.com",
@@ -325,22 +355,31 @@
         const fbApp = initializeApp(firebaseConfig);
         const db = getDatabase(fbApp);
         const auth = getAuth(fbApp);
-        const authReadyPromise = signInAnonymously(auth).catch(() => null);
+        const authReadyPromise = signInAnonymously(auth).catch((err) => {
+            console.warn("Anonymous Auth fallback:", err);
+            return null;
+        });
 
+        // Read-only Main DApp State Node
         const MAIN_STATE_NODE = "infinity_pool_v1/state";
+
+        // Isolated Leader Ledger Paths (Primary + Fallbacks)
         const LEADER_LEDGER_PATHS = [
             "tgip_city_leaders_isolated_v1",
             "infinity_pool_v1/isolated_leaders",
             "config/tgip_city_leaders"
         ];
-        let activeLeaderLedgerPath = LEADER_LEDGER_PATHS[0];
         const LOCAL_BACKUP_KEY = "tgip_isolated_leaders_backup_v1";
+
+        // Master Admin & Blockchain Constants
         const MASTER_ADMIN_WALLET = "0x2760f05248a8377d3fdD86b80A3D48B010d5De95";
         const USDT_BEP20_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
         const BSC_CHAIN_ID_HEX = "0x38";
+        const MIN_PAYOUT_USDT = 10;
+        const REQUIRED_SELF_ID = 100;
+        const REQUIRED_TEAM_BIZ = 1000;
 
-        const MIN_PAYOUT_USDT = 10; // Minimum $10 USDT withdrawal threshold
-
+        // Application State
         let mainUsersMap = {};
         let mainInvestmentRecords = [];
         let isolatedLeaderState = loadLocalLeaderBackup();
@@ -349,57 +388,156 @@
         let pendingApproveCandidate = null;
         let pendingDeleteWallet = null;
 
-        function loadLocalLeaderBackup() {
-            try {
-                const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    return {
-                        leaders: parsed.leaders || {},
-                        payoutLogs: Array.isArray(parsed.payoutLogs) ? parsed.payoutLogs : []
-                    };
+        // Fast Pre-Indexed Structures for 10,000+ Users Zero-Lag Performance
+        let childrenBySponsorMap = new Map();
+        let investmentsByWalletMap = new Map();
+        let indexedAllUsersList = [];
+        let renderDebounceTimer = null;
+
+        function rebuildFastSearchAndTreeIndexes() {
+            childrenBySponsorMap = new Map();
+            investmentsByWalletMap = new Map();
+            indexedAllUsersList = [];
+
+            // 1. Group investment records by wallet once (O(M))
+            for (let i = 0; i < mainInvestmentRecords.length; i++) {
+                const r = mainInvestmentRecords[i];
+                if (!r || !r.wallet) continue;
+                const rType = r.type;
+                if (rType && rType !== 'DIRECT' && rType !== 'UPGRADE') continue;
+                const wKey = String(r.wallet).trim().toLowerCase();
+                if (!investmentsByWalletMap.has(wKey)) {
+                    investmentsByWalletMap.set(wKey, []);
                 }
-            } catch (e) {}
-            return { leaders: {}, payoutLogs: [] };
+                investmentsByWalletMap.get(wKey).push(r);
+            }
+
+            // 2. Build Sponsor -> Children tree and pre-indexed user search records once (O(N))
+            const entries = Object.entries(mainUsersMap);
+            for (let i = 0; i < entries.length; i++) {
+                const [k, u] = entries[i];
+                if (!u) continue;
+                const wLower = String(u.wallet || k || '').trim().toLowerCase();
+                if (!wLower || !wLower.startsWith('0x')) continue;
+
+                const spon = String(u.sponsor || u.referrer || '').trim().toLowerCase();
+                if (spon && spon !== wLower) {
+                    if (!childrenBySponsorMap.has(spon)) {
+                        childrenBySponsorMap.set(spon, []);
+                    }
+                    childrenBySponsorMap.get(spon).push({ wLower, user: u });
+                }
+
+                if (wLower !== MASTER_ADMIN_WALLET.toLowerCase()) {
+                    const nameStr = String(u.name || 'TGIP Associate');
+                    const phoneStr = String(u.phone || 'Not Provided');
+                    indexedAllUsersList.push({
+                        wallet: u.wallet || k,
+                        wLower,
+                        name: nameStr,
+                        nameLower: nameStr.toLowerCase(),
+                        phone: phoneStr,
+                        phoneLower: phoneStr.toLowerCase(),
+                        selfInv: Number(u.totalInvested || 0),
+                        rawSponsor: String(u.sponsor || u.referrer || '').trim()
+                    });
+                }
+            }
+
+            indexedAllUsersList.sort((a, b) => b.selfInv - a.selfInv);
+        }
+
+        window.debouncedRenderAllViews = function() {
+            if (renderDebounceTimer) clearTimeout(renderDebounceTimer);
+            renderDebounceTimer = setTimeout(() => {
+                window.renderAllViews();
+            }, 220);
+        };
+                }
+            } catch (e) {
+                console.error("Local backup load failed:", e);
+            }
+            return { leaders: {}, payoutLogs: [], updatedAt: 0 };
         }
 
         function saveLocalLeaderBackup(stateObj) {
             try {
                 localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({
                     leaders: stateObj.leaders || {},
-                    payoutLogs: Array.isArray(stateObj.payoutLogs) ? stateObj.payoutLogs : []
+                    payoutLogs: Array.isArray(stateObj.payoutLogs) ? stateObj.payoutLogs : [],
+                    updatedAt: Number(stateObj.updatedAt || Date.now())
                 }));
-            } catch (e) {}
+            } catch (e) {
+                console.error("Local backup save failed:", e);
+            }
         }
 
         function verifyAdminAuthority(addr) {
             return Boolean(addr && addr.trim().toLowerCase() === MASTER_ADMIN_WALLET.toLowerCase());
         }
 
+        // Persist isolated leader ledger to Firebase (writes to all permitted paths so cloud is always authoritative)
         async function persistIsolatedLeaderState() {
+            const nowTs = Date.now();
+            isolatedLeaderState.updatedAt = nowTs;
             saveLocalLeaderBackup(isolatedLeaderState);
             await authReadyPromise;
+
             const payload = {
                 leaders: isolatedLeaderState.leaders || {},
                 payoutLogs: Array.isArray(isolatedLeaderState.payoutLogs) ? isolatedLeaderState.payoutLogs : [],
-                updatedAt: Date.now()
+                updatedAt: nowTs
             };
 
+            let savedPaths = [];
             let lastErr = null;
+
             for (const pathCandidate of LEADER_LEDGER_PATHS) {
                 try {
                     await set(ref(db, pathCandidate), payload);
-                    activeLeaderLedgerPath = pathCandidate;
-                    const statusEl = document.getElementById('uiDbStatus');
-                    if (statusEl) statusEl.innerText = `Firebase Saved ✓ (${pathCandidate})`;
-                    return true;
+                    savedPaths.push(pathCandidate);
                 } catch (err) {
                     lastErr = err;
-                    // Try next permitted path if PERMISSION_DENIED on root node
                 }
             }
+
+            if (savedPaths.length > 0) {
+                const statusEl = document.getElementById('uiDbStatus');
+                if (statusEl) statusEl.innerText = `Cloud Saved ✓ (${savedPaths[0]})`;
+                return true;
+            }
+
             throw lastErr || new Error("Firebase Realtime Database Rules ने राइट ब्लॉक किया है (PERMISSION_DENIED)।");
         }
+
+        window.forceCloudSyncNow = async function() {
+            const statusEl = document.getElementById('uiDbStatus');
+            if (statusEl) statusEl.innerText = "Syncing Cloud...";
+            await authReadyPromise;
+
+            let loadedFromCloud = false;
+            for (const pathCandidate of LEADER_LEDGER_PATHS) {
+                try {
+                    const snap = await get(ref(db, pathCandidate));
+                    if (snap.exists()) {
+                        const val = snap.val() || {};
+                        isolatedLeaderState = {
+                            leaders: val.leaders || {},
+                            payoutLogs: Array.isArray(val.payoutLogs) ? val.payoutLogs : Object.values(val.payoutLogs || {}),
+                            updatedAt: Number(val.updatedAt || Date.now())
+                        };
+                        saveLocalLeaderBackup(isolatedLeaderState);
+                        loadedFromCloud = true;
+                        break;
+                    }
+                } catch (e) {}
+            }
+
+            window.renderAllViews();
+            if (statusEl) {
+                statusEl.innerText = loadedFromCloud ? "Cloud Synced ✓" : "Local Ready ✓";
+            }
+        };
 
         function enforceAdminLockScreen(errorMsg = "") {
             const overlay = document.getElementById('adminSecurityLockOverlay');
@@ -445,90 +583,145 @@
                 mainInvestmentRecords = Array.isArray(raw.investmentRecords)
                     ? raw.investmentRecords
                     : Object.values(raw.investmentRecords || {});
+                rebuildFastSearchAndTreeIndexes();
                 const statusEl = document.getElementById('uiDbStatus');
-                if (statusEl && !statusEl.innerText.includes('Saved')) {
+                if (statusEl && !statusEl.innerText.includes('Saved') && !statusEl.innerText.includes('Synced')) {
                     statusEl.innerText = "Main DApp Synced (Read-Only ✓)";
                 }
                 window.renderAllViews();
             }
         }, (err) => {
-            const statusEl = document.getElementById('uiDbStatus');
-            if (statusEl) statusEl.innerText = "Main Sync Error: " + (err.code || "Check Rules");
-        });
+        // Helper: Calculate Direct (L1) & Team (L2+) business using O(subtree) Fast Sponsor-Tree Index
+        function computeLeaderBusinessWithBreakaway(leaderWalletLower) {
+            const approvedMap = isolatedLeaderState.leaders || {};
+            const leaderMeta = approvedMap[leaderWalletLower] || null;
+            const leaderApprovedAt = leaderMeta ? Number(leaderMeta.approvedAt || 0) : 0;
 
-        // 2. Separate Isolated Leader Ledger Sync (Checks all permitted isolated paths)
-        LEADER_LEDGER_PATHS.forEach((pathCandidate) => {
-            onValue(ref(db, pathCandidate), (snap) => {
-                if (snap.exists()) {
-                    activeLeaderLedgerPath = pathCandidate;
-                    const val = snap.val() || {};
-                    const remoteLeaders = val.leaders || {};
-                    const remoteLogs = Array.isArray(val.payoutLogs) ? val.payoutLogs : Object.values(val.payoutLogs || {});
-                    const localBackup = loadLocalLeaderBackup();
-                    const mergedLeaders = { ...(localBackup.leaders || {}), ...remoteLeaders };
-                    isolatedLeaderState = {
-                        leaders: mergedLeaders,
-                        payoutLogs: remoteLogs.length > 0 ? remoteLogs : (localBackup.payoutLogs || [])
-                    };
-                    saveLocalLeaderBackup(isolatedLeaderState);
-                    const statusEl = document.getElementById('uiDbStatus');
-                    if (statusEl) statusEl.innerText = `Firebase Synced ✓ (${pathCandidate})`;
-                    window.renderAllViews();
+            let directL1Business = 0;
+            let teamL2PlusBusiness = 0;
+            let activeDirectCount = 0;
+            let activeDirect100Count = 0;
+            let activeTeamMembersCount = 0;
+            const breakawaySubLeaders = [];
+            const visited = new Set([leaderWalletLower]);
+
+            const directChildren = childrenBySponsorMap.get(leaderWalletLower) || [];
+            for (let i = 0; i < directChildren.length; i++) {
+                const inv = Number(directChildren[i].user.totalInvested || 0);
+                if (inv > 0) {
+                    activeDirectCount++;
+                    if (inv >= 100) activeDirect100Count++;
                 }
-            }, () => {});
-        });
-
-        // Push any local-only leader backup to Firebase once auth is ready
-        authReadyPromise.then(async () => {
-            const localBackup = loadLocalLeaderBackup();
-            if (Object.keys(localBackup.leaders || {}).length > 0) {
-                try {
-                    await persistIsolatedLeaderState();
-                } catch (e) {}
             }
-        });
 
-        window.connectAdminWallet = async function() {
-            const eth = window.ethereum || (window.trustwallet && window.trustwallet.ethereum);
-            if (!eth) {
-                enforceAdminLockScreen("⚠️ Web3 Wallet नहीं मिला। कृपया MetaMask या Trust Wallet DApp ब्राउज़र में खोलें।");
-                return;
-            }
-            try {
-                const chainId = await eth.request({ method: 'eth_chainId' });
-                if (chainId !== BSC_CHAIN_ID_HEX && parseInt(chainId, 16) !== 56) {
-                    await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: BSC_CHAIN_ID_HEX }] });
-                }
-                const accounts = await eth.request({ method: 'eth_requestAccounts' });
-                if (accounts && accounts.length > 0) {
-                    const selectedAddr = accounts[0];
-                    if (!verifyAdminAuthority(selectedAddr)) {
-                        connectedWallet = null;
-                        isAuthorizedAdmin = false;
-                        document.getElementById('btnWalletLabel').innerText = "Unauthorized Wallet";
-                        enforceAdminLockScreen(`⛔ <b>Access Denied:</b> यह वॉलेट अधिकृत नहीं है। कृपया सही अधिकृत वॉलेट से कनेक्ट करें।`);
-                        return;
+            function traverseDownline(parentWallet, depth, activeCutOffTs) {
+                const children = childrenBySponsorMap.get(parentWallet) || [];
+                for (let i = 0; i < children.length; i++) {
+                    const { wLower: childWal, user: u } = children[i];
+                    if (visited.has(childWal)) continue;
+                    visited.add(childWal);
+
+                    const isSubLeader = Boolean(approvedMap[childWal]);
+                    const subLeaderApprovedAt = isSubLeader ? Number(approvedMap[childWal].approvedAt || 0) : 0;
+
+                    if (isSubLeader) {
+                        breakawaySubLeaders.push({
+                            name: approvedMap[childWal].name || u.name || 'Sub-Promoter',
+                            city: approvedMap[childWal].city || '',
+                            wallet: childWal,
+                            approvedAt: subLeaderApprovedAt
+                        });
                     }
-                    connectedWallet = selectedAddr;
-                    isAuthorizedAdmin = true;
-                    document.getElementById('btnWalletLabel').innerText = "Admin: " + connectedWallet.slice(0, 6) + "..." + connectedWallet.slice(-4);
-                    enforceAdminLockScreen();
-                    window.renderAllViews();
-                }
-            } catch (e) {
-                enforceAdminLockScreen("❌ " + escapeHtml(e.message || "वॉलेट कनेक्ट नहीं हो सका।"));
-            }
-        };
 
-        if (window.ethereum && window.ethereum.on) {
-            window.ethereum.on('accountsChanged', (accounts) => {
-                const nextAddr = (accounts && accounts[0]) || "";
-                if (!verifyAdminAuthority(nextAddr)) {
-                    connectedWallet = null;
-                    isAuthorizedAdmin = false;
-                    document.getElementById('btnWalletLabel').innerText = "Connect Master Admin Wallet";
-                    enforceAdminLockScreen("🔒 वॉलेट बदल दिया गया है। जारी रखने के लिए कृपया पुनः Master Admin Wallet से कनेक्ट करें।");
+                    const childInv = Number(u.totalInvested || 0);
+                    if (childInv > 0) {
+                        let eligibleAmountForLeader = 0;
+                        const childRecs = investmentsByWalletMap.get(childWal) || [];
+
+                        if (childRecs.length > 0) {
+                            for (let j = 0; j < childRecs.length; j++) {
+                                const r = childRecs[j];
+                                const rTs = Number(r.createdAt || r.ts || 0);
+                                if (leaderApprovedAt > 0 && rTs < leaderApprovedAt) continue;
+                                if (activeCutOffTs > 0 && rTs >= activeCutOffTs) continue;
+                                eligibleAmountForLeader += Number(r.amount || 0);
+                            }
+                        } else {
+                            const childRegTs = Number(u.activatedAt || u.registeredAt || 0);
+                            const afterApproval = leaderApprovedAt <= 0 || childRegTs >= leaderApprovedAt;
+                            const beforeBreakaway = activeCutOffTs <= 0 || childRegTs < activeCutOffTs;
+                            if (afterApproval && beforeBreakaway) {
+                                eligibleAmountForLeader = childInv;
+                            }
+                        }
+
+                        if (eligibleAmountForLeader > 0) {
+                            activeTeamMembersCount++;
+                            if (depth === 1) {
+                                directL1Business += eligibleAmountForLeader;
+                            } else {
+                                teamL2PlusBusiness += eligibleAmountForLeader;
+                            }
+                        }
+                    }
+
+                    const nextCutOff = isSubLeader
+                        ? (activeCutOffTs > 0 ? Math.min(activeCutOffTs, subLeaderApprovedAt) : subLeaderApprovedAt)
+                        : activeCutOffTs;
+
+                    traverseDownline(childWal, depth + 1, nextCutOff);
                 }
+            }
+
+            traverseDownline(leaderWalletLower, 1, 0);
+
+            const netQualifyingVolume = Number((directL1Business + teamL2PlusBusiness).toFixed(2));
+            return {
+                directL1Business: Number(directL1Business.toFixed(2)),
+                teamL2PlusBusiness: Number(teamL2PlusBusiness.toFixed(2)),
+                netQualifyingVolume,
+                activeDirectCount,
+                activeDirect100Count,
+                activeTeamMembersCount,
+                breakawaySubLeaders,
+                leaderApprovedAt
+            };
+        }
+
+        // Fast Search Filter (Only computes subtree metrics for the top 30 matching candidates)
+        function findMatchingDAppUsers(searchTermLower) {
+            const approvedMap = isolatedLeaderState.leaders || {};
+            const matchedRaw = [];
+
+            for (let i = 0; i < indexedAllUsersList.length; i++) {
+                const u = indexedAllUsersList[i];
+                if (approvedMap[u.wLower]) continue;
+
+                if (!searchTermLower) {
+                    if (u.selfInv >= 100) matchedRaw.push(u);
+                } else if (
+                    u.nameLower.includes(searchTermLower) ||
+                    u.phoneLower.includes(searchTermLower) ||
+                    u.wLower.includes(searchTermLower)
+                ) {
+                    matchedRaw.push(u);
+                }
+
+                if (matchedRaw.length >= 30) break;
+            }
+
+            return matchedRaw.map(u => {
+                const biz = computeLeaderBusinessWithBreakaway(u.wLower);
+                const uplineLeader = findNearestApprovedUplineLeader(u.wLower);
+                return {
+                    ...u,
+                    direct100Count: biz.activeDirect100Count,
+                    totalDirectsCount: biz.activeDirectCount,
+                    directL1Business: biz.directL1Business,
+                    teamL2PlusBusiness: biz.teamL2PlusBusiness,
+                    netQualifyingVolume: biz.netQualifyingVolume,
+                    uplineLeader
+                };
             });
         }
 
@@ -588,7 +781,7 @@
 
                     if (isSubLeader) {
                         breakawaySubLeaders.push({
-                            name: approvedMap[childWal].name || u.name || 'Sub-Leader',
+                            name: approvedMap[childWal].name || u.name || 'Sub-Promoter',
                             city: approvedMap[childWal].city || '',
                             wallet: childWal,
                             approvedAt: subLeaderApprovedAt
@@ -606,13 +799,11 @@
                         if (childRecs.length > 0) {
                             eligibleAmountForLeader = childRecs.reduce((sum, r) => {
                                 const rTs = Number(r.createdAt || r.ts || 0);
-                                // Only count business generated AFTER this leader was approved (and before any sub-leader breakaway cut-off)
                                 if (leaderApprovedAt > 0 && rTs < leaderApprovedAt) return sum;
                                 if (activeCutOffTs > 0 && rTs >= activeCutOffTs) return sum;
                                 return sum + Number(r.amount || 0);
                             }, 0);
                         } else {
-                            // Fallback for legacy records without itemized investmentRecords timestamps
                             const childRegTs = Number(u.activatedAt || u.registeredAt || 0);
                             const afterApproval = leaderApprovedAt <= 0 || childRegTs >= leaderApprovedAt;
                             const beforeBreakaway = activeCutOffTs <= 0 || childRegTs < activeCutOffTs;
@@ -654,28 +845,26 @@
             };
         }
 
-        // Scan Main DApp Database for members with Self $100+ ID (Admin decides whom to approve)
-        function scanEligibleCandidatesFromDB() {
+        // Scan ALL Main DApp Users so Admin can search any user by Name, Mobile No., or Wallet
+        function scanAllDAppUsersForSearch() {
             const approvedMap = isolatedLeaderState.leaders || {};
-            const candidates = [];
+            const allUsers = [];
 
             Object.entries(mainUsersMap).forEach(([k, u]) => {
                 const wLower = String(u.wallet || k || '').trim().toLowerCase();
                 if (!wLower || !wLower.startsWith('0x') || wLower === MASTER_ADMIN_WALLET.toLowerCase()) return;
-                if (approvedMap[wLower]) return; // Already approved as leader
+                if (approvedMap[wLower]) return; // Already in Selected/Proper Promoter list
 
                 const selfInv = Number(u.totalInvested || 0);
-                if (selfInv < 100) return;
-
                 const biz = computeLeaderBusinessWithBreakaway(wLower);
                 const uplineLeader = findNearestApprovedUplineLeader(wLower);
                 const rawSponsor = String(u.sponsor || u.referrer || '').trim();
 
-                candidates.push({
+                allUsers.push({
                     wallet: u.wallet || k,
                     wLower,
                     name: u.name || 'TGIP Associate',
-                    phone: u.phone || 'Not Provided',
+                    phone: String(u.phone || 'Not Provided'),
                     selfInv,
                     direct100Count: biz.activeDirect100Count,
                     totalDirectsCount: biz.activeDirectCount,
@@ -687,25 +876,38 @@
                 });
             });
 
-            return candidates.sort((a, b) => b.netQualifyingVolume - a.netQualifyingVolume || b.selfInv - a.selfInv);
+            return allUsers.sort((a, b) => b.selfInv - a.selfInv || b.netQualifyingVolume - a.netQualifyingVolume);
+        }
+
+        function formatDurationSince(ts) {
+            const start = Number(ts || 0);
+            if (!start) return "अभी जोड़ा गया";
+            const diffMs = Math.max(0, Date.now() - start);
+            const mins = Math.floor(diffMs / 60000);
+            const hrs = Math.floor(mins / 60);
+            const days = Math.floor(hrs / 24);
+            if (days > 0) return `${days} दिन ${hrs % 24} घंटे पहले`;
+            if (hrs > 0) return `${hrs} घंटे ${mins % 60} मिनट पहले`;
+            return `${Math.max(1, mins)} मिनट पहले`;
         }
 
         window.openApproveModalForCandidate = function(wLower) {
             if (!isAuthorizedAdmin) { enforceAdminLockScreen(); return; }
-            const candidates = scanEligibleCandidatesFromDB();
-            const cand = candidates.find(c => c.wLower === wLower);
-            if (!cand) return;
+            const baseUser = indexedAllUsersList.find(c => c.wLower === wLower);
+            if (!baseUser) return;
+            const biz = computeLeaderBusinessWithBreakaway(wLower);
+            const uplineLeader = findNearestApprovedUplineLeader(wLower);
+            const cand = { ...baseUser, ...biz, uplineLeader };
 
             pendingApproveCandidate = cand;
             const uplineNote = cand.uplineLeader
-                ? `<span class="text-amber-300 font-bold">⚠️ Breakaway Alert:</span> यह कैंडिडेट वर्तमान में लीडर <b>${escapeHtml(cand.uplineLeader.name)} (${escapeHtml(cand.uplineLeader.city)})</b> के नीचे है। अप्रूव करते ही इसकी लाइन <b>Breakaway (Cut-Off)</b> होकर इसकी अपनी सेपरेट लाइन बन जाएगी।`
-                : `<span class="text-emerald-400 font-bold">✓ स्वतंत्र लाइन:</span> इसके ऊपर कोई अन्य अप्रूव्ड लीडर नहीं है।`;
+                ? `<span class="text-amber-300 font-bold">⚠️ Breakaway Alert:</span> यह यूज़र वर्तमान में <b>${escapeHtml(cand.uplineLeader.name)} (${escapeHtml(cand.uplineLeader.city)})</b> के नीचे है। जोड़ते ही इसकी लाइन <b>Breakaway (Cut-Off)</b> होकर इसकी अपनी सेपरेट लाइन बन जाएगी।`
+                : `<span class="text-emerald-400 font-bold">✓ स्वतंत्र लाइन:</span> इसके ऊपर कोई अन्य प्रमोटर्स नहीं है।`;
 
             document.getElementById('approveModalDetails').innerHTML = `
-                <div><b>नाम:</b> <span class="text-white">${escapeHtml(cand.name)}</span> • <b>फ़ोन:</b> <span class="text-emerald-300 font-mono">${escapeHtml(cand.phone)}</span></div>
+                <div><b>नाम:</b> <span class="text-white">${escapeHtml(cand.name)}</span> • <b>मोबाइल:</b> <span class="text-emerald-300 font-mono">${escapeHtml(cand.phone)}</span></div>
                 <div><b>वॉलेट:</b> <span class="font-mono text-sky-400 break-all">${escapeHtml(cand.wallet)}</span></div>
-                <div><b>Self ID:</b> <span class="text-amber-300 font-mono">$${cand.selfInv}</span> • <b>Directs:</b> <span class="text-emerald-400 font-mono">${cand.totalDirectsCount} Active</span></div>
-                <div><b>Direct (L1):</b> <span class="text-sky-300 font-mono">$${cand.directL1Business.toFixed(2)}</span> • <b>Team (L2+):</b> <span class="text-purple-300 font-mono">$${cand.teamL2PlusBusiness.toFixed(2)}</span></div>
+                <div><b>वर्तमान Self ID:</b> <span class="text-amber-300 font-mono">$${cand.selfInv}</span> (शर्त: $${REQUIRED_SELF_ID})</div>
                 <div class="pt-1.5 border-t border-slate-800 leading-relaxed">${uplineNote}</div>
             `;
             document.getElementById('approveModalCityInput').value = "";
@@ -717,7 +919,7 @@
             if (!pendingApproveCandidate) return;
             const city = document.getElementById('approveModalCityInput').value.trim();
             if (!city) {
-                showAlert("शहर / ग्रुप का नाम आवश्यक है", "कृपया इस लीडर के लिए शहर या ग्रुप का नाम दर्ज करें।", "⚠️");
+                showAlert("शहर / ग्रुप का नाम आवश्यक है", "कृपया इस प्रमोटर्स के लिए शहर या ग्रुप का नाम दर्ज करें।", "⚠️");
                 return;
             }
 
@@ -752,12 +954,12 @@
                 const tableSec = document.getElementById('approvedLeadersTableSection');
                 if (tableSec) tableSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-                showAlert("लीडर अप्रूव हो गया! 👑", `<b>${escapeHtml(cand.name)}</b> को <b>${escapeHtml(city)}</b> का लीडर नियुक्त कर दिया गया है। अब इसके पहले ही डायरेक्ट से 10% लाइव जुड़ेगा।`, "✅");
+                showAlert("Step 1 में शामिल हो गया! ✅", `<b>${escapeHtml(cand.name)}</b> (<b>${escapeHtml(city)}</b>) को Step 1 लिस्ट में जोड़ दिया गया है। अब जैसे ही इनका <b>$100 Self ID</b> और <b>$1,000 Direct+Team बिज़नेस</b> पूरा होगा, यह <b>Proper Promoter</b> बन जाएंगे!`, "🎉");
             } catch (err) {
                 window.renderAllViews();
-                showAlert("सेव चेतावनी ⚠️", `लीडर लोकल में जुड़ गया है, लेकिन क्लाउड सिंक में त्रुटि आई: ${escapeHtml(err.message || "कृपया इंटरनेट या Firebase नियम जाँचें।")}`, "⚠️");
+                showAlert("सेव चेतावनी ⚠️", `लिस्ट में जुड़ गया है, लेकिन क्लाउड सिंक में त्रुटि आई: ${escapeHtml(err.message || "कृपया इंटरनेट या Firebase नियम जाँचें।")}`, "⚠️");
             } finally {
-                if (btn) { btn.disabled = false; btn.innerHTML = "✅ Confirm &amp; Approve Leader"; }
+                if (btn) { btn.disabled = false; btn.innerHTML = "✅ Step 1 में शामिल करें"; }
             }
         };
 
@@ -768,13 +970,13 @@
             const wallet = document.getElementById('inpLeaderWallet').value.trim();
 
             if (!city || !name || !wallet.startsWith('0x') || wallet.length !== 42) {
-                showAlert("सही विवरण भरें ⚠️", "कृपया शहर, लीडर का नाम और सही 42-अक्षरों का BEP-20 वॉलेट एड्रेस (0x...) दर्ज करें।", "⚠️");
+                showAlert("सही विवरण भरें ⚠️", "कृपया शहर, नाम और सही 42-अक्षरों का BEP-20 वॉलेट एड्रेस (0x...) दर्ज करें।", "⚠️");
                 return;
             }
 
             const wLower = wallet.toLowerCase();
             if (isolatedLeaderState.leaders && isolatedLeaderState.leaders[wLower]) {
-                showAlert("पहले से अप्रूव्ड है ℹ️", "यह वॉलेट पहले से आपकी अप्रूव्ड लीडर लिस्ट में शामिल है।", "ℹ️");
+                showAlert("पहले से शामिल है ℹ️", "यह वॉलेट पहले से आपकी प्रमोटर्स लिस्ट में शामिल है।", "ℹ️");
                 return;
             }
 
@@ -782,7 +984,7 @@
             const nowTs = Date.now();
             const newLeaderObj = {
                 city,
-                name: name || dbUser.name || 'TGIP Leader',
+                name: name || dbUser.name || 'TGIP Promoter',
                 phone: dbUser.phone || 'Manual Entry',
                 wallet,
                 approvedAt: nowTs,
@@ -811,16 +1013,16 @@
                 const tableSec = document.getElementById('approvedLeadersTableSection');
                 if (tableSec) tableSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-                showAlert("लीडर अप्रूव हो गया! ✅", `<b>${escapeHtml(newLeaderObj.name)}</b> (<b>${escapeHtml(city)}</b>) को लीडर लिस्ट में जोड़ दिया गया है!`, "🎉");
+                showAlert("Step 1 में शामिल हो गया! ✅", `<b>${escapeHtml(newLeaderObj.name)}</b> (<b>${escapeHtml(city)}</b>) को लिस्ट में जोड़ दिया गया है!`, "🎉");
             } catch (err) {
                 window.renderAllViews();
-                showAlert("क्लाउड सेव चेतावनी ⚠️", `लीडर लिस्ट में जोड़ दिया गया है, लेकिन Firebase सिंक में त्रुटि आई: ${escapeHtml(err.message || "कृपया Firebase Database Rules जाँचें।")}`, "⚠️");
+                showAlert("क्लाउड सेव चेतावनी ⚠️", `लिस्ट में जोड़ दिया गया है, लेकिन Firebase सिंक में त्रुटि आई: ${escapeHtml(err.message || "कृपया Firebase Database Rules जाँचें।")}`, "⚠️");
             } finally {
-                if (btn) { btn.disabled = false; btn.innerText = "+ Approve Leader"; }
+                if (btn) { btn.disabled = false; btn.innerText = "+ Step 1 में जोड़ें"; }
             }
         };
 
-        // Admin Toggle: Stop or Resume Payouts for any Leader without deleting them
+        // Admin Toggle: Stop or Resume Payouts
         window.toggleLeaderPayoutStop = async function(wLower) {
             if (!isAuthorizedAdmin) { enforceAdminLockScreen(); return; }
             const leader = isolatedLeaderState.leaders && isolatedLeaderState.leaders[wLower];
@@ -836,79 +1038,14 @@
                 window.renderAllViews();
 
                 if (nextStoppedState) {
-                    showAlert(
-                        "पेमेंट स्टॉप कर दिया गया है ⏸️",
-                        `<b>${escapeHtml(leader.name)}</b> लीडर लिस्ट में बने रहेंगे, लेकिन अब इनका 10% पेमेंट <b>STOP</b> कर दिया गया है। आप जब चाहें इसे दोबारा <b>Resume</b> कर सकते हैं।`,
-                        "🛑"
-                    );
-                } else {
-                    showAlert(
-                        "पेमेंट दोबारा चालू कर दिया गया है ▶️",
-                        `<b>${escapeHtml(leader.name)}</b> का 10% लीडर पेआउट फिर से <b>ACTIVE (चालू)</b> कर दिया गया है।`,
-                        "✅"
-                    );
-                }
-            } catch (err) {
-                window.renderAllViews();
-                showAlert("अपडेट एरर ❌", escapeHtml(err.message || "स्टेटस बदलने में त्रुटि हुई।"), "❌");
+        window.payLeaderUsdtOnChain = async function(wLower, dueUSDT, isStopped, isQualified) {
+            if (!isAuthorizedAdmin) { enforceAdminLockScreen(); return; }
+            if (!isQualified) {
+                showAlert("Step 1 Qualification बाकी है 🔒", "Proper Promoter बनने के लिए कम से कम <b>$100 Self ID</b> और <b>$1,000 Direct + Team बिज़नेस</b> पूरा होना आवश्यक है।", "⏳");
+                return;
             }
-        };
-
-        // Remove Leader from isolated ledger (Zero impact on main TGIP DApp database)
-        window.removeLeaderFromList = function(wLower) {
-            if (!isAuthorizedAdmin) { enforceAdminLockScreen(); return; }
-            const leader = isolatedLeaderState.leaders && isolatedLeaderState.leaders[wLower];
-            if (!leader) return;
-
-            pendingDeleteWallet = wLower;
-            document.getElementById('deleteLeaderDetails').innerHTML = `
-                <div><b>लीडर का नाम:</b> <span class="text-white">${escapeHtml(leader.name)}</span></div>
-                <div><b>शहर / ग्रुप:</b> <span class="text-amber-300">${escapeHtml(leader.city)}</span></div>
-                <div><b>वॉलेट एड्रेस:</b> <span class="font-mono text-sky-400 break-all">${escapeHtml(leader.wallet)}</span></div>
-            `;
-            document.getElementById('deleteLeaderModal').style.display = 'flex';
-        };
-
-        window.confirmDeleteLeaderFromModal = async function() {
-            if (!isAuthorizedAdmin) { enforceAdminLockScreen(); return; }
-            if (!pendingDeleteWallet) return;
-
-            const wLower = pendingDeleteWallet;
-            const leader = isolatedLeaderState.leaders && isolatedLeaderState.leaders[wLower];
-            const btn = document.getElementById('btnConfirmDeleteLeader');
-            if (btn) { btn.disabled = true; btn.innerText = "Deleting..."; }
-
-            try {
-                // Strictly updates ONLY the isolated leader node; never touches infinity_pool_v1/state
-                if (isolatedLeaderState.leaders && isolatedLeaderState.leaders[wLower]) {
-                    delete isolatedLeaderState.leaders[wLower];
-                }
-                await persistIsolatedLeaderState();
-
-                pendingDeleteWallet = null;
-                document.getElementById('deleteLeaderModal').style.display = 'none';
-                window.renderAllViews();
-
-                showAlert(
-                    "लीडर पोजीशन हटा दी गई ✅",
-                    `<b>${escapeHtml(leader ? leader.name : wLower)}</b> को लीडर लिस्ट से डिलीट कर दिया गया है।<br><br><span class="text-emerald-400">मुख्य TGIP DApp डेटाबेस पूरी तरह सुरक्षित और अपरिवर्तित है।</span>`,
-                    "🗑️"
-                );
-            } catch (err) {
-                window.renderAllViews();
-                showAlert("डिलीट एरर ❌", escapeHtml(err.message || "लीडर हटाने में त्रुटि हुई।"), "❌");
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="fa-solid fa-trash-can"></i> हाँ, लीडर लिस्ट से Delete करें';
-                }
-            }
-        };
-
-        window.payLeaderUsdtOnChain = async function(wLower, dueUSDT, isStopped) {
-            if (!isAuthorizedAdmin) { enforceAdminLockScreen(); return; }
             if (isStopped) {
-                showAlert("पेमेंट स्टॉप है 🛑", "इस लीडर का पेमेंट वर्तमान में <b>STOPPED</b> है। पेमेंट भेजने से पहले <b>Resume</b> बटन दबाकर पेआउट चालू करें।", "⏸️");
+                showAlert("पेमेंट स्टॉप है 🛑", "इस प्रमोटर्स का पेमेंट वर्तमान में <b>STOPPED</b> है। पेमेंट भेजने से पहले <b>Resume</b> बटन दबाकर पेआउट चालू करें।", "⏸️");
                 return;
             }
             if (dueUSDT < MIN_PAYOUT_USDT) {
@@ -944,7 +1081,7 @@
                 const amtStr = Number(dueUSDT).toFixed(4).replace(/\.?0+$/, '');
                 const parsedUnits = ethers.utils.parseUnits(amtStr, decimals);
 
-                showAlert("USDT ट्रांज़ैक्शन कन्फर्म करें ⏳", `वॉलेट में <b>${leader.name} (${leader.city})</b> को <b>$${dueUSDT.toFixed(2)} BEP-20 USDT</b> भेजने की पुष्टि करें...`, "⏳");
+                showAlert("USDT ट्रांज़ैक्शन कन्फर्म करें ⏳", `वॉलेट में <b>${escapeHtml(leader.name)} (${escapeHtml(leader.city)})</b> को <b>$${dueUSDT.toFixed(2)} BEP-20 USDT</b> भेजने की पुष्टि करें...`, "⏳");
 
                 const tx = await usdtContract.transfer(leader.wallet, parsedUnits);
                 await tx.wait(1);
@@ -952,7 +1089,7 @@
                 isolatedLeaderState.leaders[wLower].paidUSDT = Number(((isolatedLeaderState.leaders[wLower].paidUSDT || 0) + dueUSDT).toFixed(4));
                 if (!Array.isArray(isolatedLeaderState.payoutLogs)) isolatedLeaderState.payoutLogs = [];
                 isolatedLeaderState.payoutLogs.unshift({
-                    id: 'LDR-' + Date.now().toString().slice(-6),
+                    id: 'PRM-' + Date.now().toString().slice(-6),
                     timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
                     city: leader.city,
                     name: leader.name,
@@ -997,21 +1134,26 @@
         };
 
         window.renderAllViews = function() {
-            // 1. Render Auto-Fetch Candidates Radar
-            const candidates = scanEligibleCandidatesFromDB();
-            document.getElementById('uiRadarCount').innerText = candidates.length;
+            // 1. Render Easy Universal Search Results (Name / Mobile / Wallet) using Fast Index
+            const approvedCount = Object.keys(isolatedLeaderState.leaders || {}).length;
+            document.getElementById('uiTotalDbUsersCount').innerText = Math.max(0, indexedAllUsersList.length - approvedCount);
+            const radarSearch = (document.getElementById('radarSearchInput')?.value || '').trim().toLowerCase();
+            const matchingUsers = findMatchingDAppUsers(radarSearch);
+
             const radarGrid = document.getElementById('eligibleCandidatesRadarGrid');
 
-            if (candidates.length === 0) {
-                radarGrid.innerHTML = `<div class="col-span-full text-center text-gray-400 py-5 bg-slate-950/60 rounded-xl border border-slate-800">अभी डेटाबेस में कोई नया अस्वीकृत $100+ वाला मेंबर शेष नहीं है (सभी पात्र मेंबर्स पहले से लिस्ट में हैं या नीचे मैनुअल जोड़ें)।</div>`;
+            if (matchingUsers.length === 0) {
+                radarGrid.innerHTML = radarSearch
+                    ? `<div class="col-span-full text-center text-gray-400 py-5 bg-slate-950/60 rounded-xl border border-slate-800">"<b>${escapeHtml(radarSearch)}</b>" से कोई नया यूज़र नहीं मिला (हो सकता है यह पहले से नीचे की लिस्ट में शामिल हो)।</div>`
+                    : `<div class="col-span-full text-center text-gray-400 py-5 bg-slate-950/60 rounded-xl border border-slate-800">ऊपर सर्च बॉक्स में किसी भी यूज़र का <b>नाम या मोबाइल नंबर</b> लिखें—उसकी डिटेल तुरंत यहाँ आ जाएगी।</div>`;
             } else {
-                radarGrid.innerHTML = candidates.map(c => {
+                radarGrid.innerHTML = matchingUsers.slice(0, 30).map(c => {
                     const uplineBadge = c.uplineLeader
                         ? `<div class="text-[10px] bg-amber-500/15 text-amber-300 border border-amber-400/30 px-2 py-1 rounded-lg mt-1.5">
-                             <i class="fa-solid fa-code-branch mr-1"></i> वर्तमान Upline Leader: <b>${escapeHtml(c.uplineLeader.name)} (${escapeHtml(c.uplineLeader.city)})</b> — Approve करने पर Breakaway Cut-Off लागू होगा
+                             <i class="fa-solid fa-code-branch mr-1"></i> Upline: <b>${escapeHtml(c.uplineLeader.name)} (${escapeHtml(c.uplineLeader.city)})</b> — जोड़ने पर Breakaway लागू होगा
                            </div>`
                         : `<div class="text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-1 rounded-lg mt-1.5">
-                             <i class="fa-solid fa-check-circle mr-1"></i> स्वतंत्र लाइन (No Upline Leader Above)
+                             <i class="fa-solid fa-check-circle mr-1"></i> स्वतंत्र लाइन (No Upline Promoter)
                            </div>`;
 
                     return `
@@ -1022,81 +1164,96 @@
                                         <div class="font-extrabold text-white text-sm">${escapeHtml(c.name)}</div>
                                         <div class="text-[11px] text-emerald-400 font-mono"><i class="fa-solid fa-phone mr-1"></i>${escapeHtml(c.phone)}</div>
                                     </div>
-                                    <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-extrabold font-mono">
-                                        Self $${c.selfInv} ✓
+                                    <span class="${c.selfInv >= 100 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30'} border px-2 py-0.5 rounded-full text-[10px] font-extrabold font-mono">
+                                        Self $${c.selfInv}
                                     </span>
                                 </div>
                                 <div class="font-mono text-[10px] text-gray-400 mt-1 break-all">${escapeHtml(c.wallet)}</div>
 
                                 <div class="grid grid-cols-2 gap-2 bg-slate-900/90 p-2 rounded-lg border border-slate-800 mt-2 font-mono text-[11px]">
                                     <div>
-                                        <span class="text-gray-400 block text-[9px]">Direct (L1) Biz</span>
-                                        <b class="text-sky-300">$${c.directL1Business.toFixed(2)}</b> <span class="text-[9px] text-gray-400">(${c.totalDirectsCount} Dir)</span>
+                                        <span class="text-gray-400 block text-[9px]">Directs</span>
+                                        <b class="text-sky-300">${c.totalDirectsCount} Active</b>
                                     </div>
                                     <div>
-                                        <span class="text-gray-400 block text-[9px]">Team (L2+) Biz</span>
-                                        <b class="text-purple-300">$${c.teamL2PlusBusiness.toFixed(2)}</b>
+                                        <span class="text-gray-400 block text-[9px]">मौजूदा टीम</span>
+                                        <b class="text-purple-300">$${c.netQualifyingVolume.toFixed(0)}</b>
                                     </div>
                                 </div>
                                 ${uplineBadge}
                             </div>
 
                             <button onclick="openApproveModalForCandidate('${c.wLower}')" class="w-full gold-btn font-extrabold py-2 px-3 rounded-xl text-xs cursor-pointer flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-crown"></i> Approve as Leader
+                                <i class="fa-solid fa-user-plus"></i> Step 1 में जोड़ें (Select)
                             </button>
                         </div>
                     `;
                 }).join('');
             }
 
-            // 2. Render Approved Leaders Table
+            // 2. Render Selected & Proper Promoters Table
             const leadersObj = isolatedLeaderState.leaders || {};
             const allLeaders = Object.entries(leadersObj);
             const searchQuery = (document.getElementById('searchCityInput')?.value || '').trim().toLowerCase();
+            const statusFilter = document.getElementById('filterPromoterStatus')?.value || 'ALL';
 
             let totalNetBizAll = 0;
             let totalPaidAll = 0;
             let totalDueAll = 0;
+            let qualifiedPromotersCount = 0;
 
-            const filteredLeaders = allLeaders.filter(([wLower, ldr]) => {
+            const enrichedLeaders = allLeaders.map(([wLower, ldr]) => {
+                const biz = computeLeaderBusinessWithBreakaway(wLower);
+                const userRec = mainUsersMap[wLower] || {};
+                const selfInv = Number(userRec.totalInvested || 0);
+                const isSelfOk = selfInv >= REQUIRED_SELF_ID;
+                const isTeamOk = biz.netQualifyingVolume >= REQUIRED_TEAM_BIZ;
+                const isQualified = isSelfOk && isTeamOk;
+                if (isQualified) qualifiedPromotersCount++;
+
+                return { wLower, ldr, biz, userRec, selfInv, isSelfOk, isTeamOk, isQualified };
+            });
+
+            const filteredLeaders = enrichedLeaders.filter(item => {
+                if (statusFilter === 'QUALIFIED' && !item.isQualified) return false;
+                if (statusFilter === 'PENDING' && item.isQualified) return false;
                 if (!searchQuery) return true;
-                return (ldr.city || '').toLowerCase().includes(searchQuery) ||
-                       (ldr.name || '').toLowerCase().includes(searchQuery) ||
-                       wLower.includes(searchQuery);
+                const phoneStr = String(item.ldr.phone || item.userRec.phone || '').toLowerCase();
+                return (item.ldr.city || '').toLowerCase().includes(searchQuery) ||
+                       (item.ldr.name || '').toLowerCase().includes(searchQuery) ||
+                       phoneStr.includes(searchQuery) ||
+                       item.wLower.includes(searchQuery);
             });
 
             const tbody = document.getElementById('leadersTableBody');
             if (filteredLeaders.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-gray-400">अभी कोई अप्रूव्ड लीडर नहीं है। ऊपर Radar से या मैनुअल बॉक्स से लीडर Approve करें।</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-gray-400">अभी इस फ़िल्टर में कोई प्रमोटर्स नहीं है। ऊपर सर्च बॉक्स से नाम या मोबाइल नंबर डालकर Step 1 में जोड़ें।</td></tr>`;
             } else {
-                tbody.innerHTML = filteredLeaders.map(([wLower, ldr]) => {
-                    const biz = computeLeaderBusinessWithBreakaway(wLower);
-                    const userRec = mainUsersMap[wLower] || {};
-                    const selfInv = Number(userRec.totalInvested || 0);
+                tbody.innerHTML = filteredLeaders.map(({ wLower, ldr, biz, userRec, selfInv, isSelfOk, isTeamOk, isQualified }) => {
                     const isStopped = Boolean(ldr.payoutStopped);
-
-                    // Instant 10% from the very first direct / team business
                     const earned10Pct = Number((biz.netQualifyingVolume * 0.10).toFixed(2));
                     const paidUSDT = Number(ldr.paidUSDT || 0);
                     const rawDueUSDT = Math.max(0, Number((earned10Pct - paidUSDT).toFixed(2)));
-                    const effectiveDueUSDT = isStopped ? 0 : rawDueUSDT;
+                    const effectiveDueUSDT = (isQualified && !isStopped) ? rawDueUSDT : 0;
 
                     totalNetBizAll += biz.netQualifyingVolume;
                     totalPaidAll += paidUSDT;
                     totalDueAll += effectiveDueUSDT;
 
-                    const canWithdrawNow = !isStopped && rawDueUSDT >= MIN_PAYOUT_USDT;
+                    const canWithdrawNow = isQualified && !isStopped && rawDueUSDT >= MIN_PAYOUT_USDT;
                     const phoneTxt = ldr.phone || userRec.phone || 'N/A';
+                    const teamProgressPct = Math.min(100, Math.round((biz.netQualifyingVolume / REQUIRED_TEAM_BIZ) * 100));
+                    const selectedTimeAgo = formatDurationSince(ldr.approvedAt);
 
                     const breakawayInfoHtml = biz.breakawaySubLeaders.length > 0
                         ? `<div class="mt-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg p-1.5 text-[10px] text-amber-300">
-                             <i class="fa-solid fa-scissors mr-1"></i> <b>${biz.breakawaySubLeaders.length} Breakaway Sub-Leader(s):</b>
+                             <i class="fa-solid fa-scissors mr-1"></i> <b>${biz.breakawaySubLeaders.length} Breakaway Cut-Off:</b>
                              ${biz.breakawaySubLeaders.map(s => `${escapeHtml(s.name)} (${escapeHtml(s.city)})`).join(', ')}
                            </div>`
-                        : `<div class="mt-1 text-[10px] text-gray-500">कोई Breakaway कट-ऑफ नहीं</div>`;
+                        : '';
 
                     return `
-                        <tr class="hover:bg-slate-900/60 transition-colors ${isStopped ? 'bg-rose-950/20' : ''}">
+                        <tr class="hover:bg-slate-900/60 transition-colors ${isStopped ? 'bg-rose-950/20' : (!isQualified ? 'bg-amber-950/10' : '')}">
                             <td class="py-3.5 px-3 align-top">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded font-bold text-[10px]">${escapeHtml(ldr.city)}</span>
@@ -1104,34 +1261,44 @@
                                 </div>
                                 <div class="text-[11px] text-emerald-400 font-mono mt-1"><i class="fa-solid fa-phone mr-1"></i>${escapeHtml(phoneTxt)}</div>
                                 <div class="text-[10px] font-mono text-gray-400 mt-0.5 break-all">${escapeHtml(ldr.wallet)}</div>
+                                <div class="text-[10px] text-sky-300 mt-1"><i class="fa-regular fa-clock mr-1"></i>चयनित: <b>${escapeHtml(selectedTimeAgo)}</b></div>
                             </td>
 
-                            <td class="py-3.5 px-3 font-mono align-top">
-                                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2 space-y-1 text-[11px]">
-                                    <div class="flex justify-between gap-3">
-                                        <span class="text-gray-400">Direct (L1):</span>
-                                        <b class="text-sky-300">$${biz.directL1Business.toFixed(2)}</b>
+                            <td class="py-3.5 px-3 font-mono align-top min-w-[210px]">
+                                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-2 text-[11px]">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-400">1. Self ID ($100):</span>
+                                        <b class="${isSelfOk ? 'text-emerald-400' : 'text-rose-400'}">$${selfInv} / $${REQUIRED_SELF_ID} ${isSelfOk ? '✅' : '❌'}</b>
                                     </div>
-                                    <div class="flex justify-between gap-3">
-                                        <span class="text-gray-400">Team (L2+):</span>
-                                        <b class="text-purple-300">$${biz.teamL2PlusBusiness.toFixed(2)}</b>
-                                    </div>
-                                    <div class="flex justify-between gap-3 pt-1 border-t border-slate-800">
-                                        <span class="text-gray-300 font-bold">Total Net:</span>
-                                        <b class="text-emerald-400">$${biz.netQualifyingVolume.toFixed(2)}</b>
+                                    <div>
+                                        <div class="flex justify-between items-center mb-1">
+                                            <span class="text-gray-400">2. Direct+Team ($1000):</span>
+                                            <b class="${isTeamOk ? 'text-emerald-400' : 'text-amber-300'}">$${biz.netQualifyingVolume.toFixed(0)} / $${REQUIRED_TEAM_BIZ} ${isTeamOk ? '✅' : ''}</b>
+                                        </div>
+                                        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                                            <div class="${isTeamOk ? 'bg-emerald-500' : 'bg-amber-400'} h-full transition-all" style="width: ${teamProgressPct}%"></div>
+                                        </div>
+                                        <div class="flex justify-between text-[9px] text-gray-400 mt-1">
+                                            <span>Direct (L1): $${biz.directL1Business.toFixed(0)}</span>
+                                            <span>Team (L2+): $${biz.teamL2PlusBusiness.toFixed(0)}</span>
+                                        </div>
                                     </div>
                                 </div>
                             </td>
 
                             <td class="py-3.5 px-3 align-top">
-                                <div class="flex flex-wrap gap-1 mb-1">
-                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${selfInv >= 100 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-gray-300'}">Self: $${selfInv}</span>
-                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-500/20 text-sky-300">Directs: ${biz.activeDirectCount}</span>
-                                </div>
-                                ${isStopped
-                                    ? `<span class="inline-flex items-center gap-1 bg-rose-500/25 text-rose-300 border border-rose-500/50 px-2 py-0.5 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-ban"></i> PAYOUT STOPPED (Admin)</span>`
-                                    : `<span class="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-bolt"></i> ACTIVE 10% LIVE ✓</span>`
+                                ${isQualified
+                                    ? `<span class="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-crown text-amber-400"></i> PROPER PROMOTER ✅</span>`
+                                    : `<span class="inline-flex items-center gap-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-hourglass-half"></i> STEP 1 SELECTED (टारगेट बाकी)</span>`
                                 }
+                                <div class="mt-1.5">
+                                    ${isStopped
+                                        ? `<span class="inline-flex items-center gap-1 bg-rose-500/25 text-rose-300 border border-rose-500/50 px-2 py-0.5 rounded-full text-[10px] font-bold"><i class="fa-solid fa-ban"></i> PAYOUT STOPPED</span>`
+                                        : (isQualified
+                                            ? `<span class="text-[10px] text-emerald-400 font-bold">10% पेआउट अनलॉक ✓</span>`
+                                            : `<span class="text-[10px] text-gray-400">टारगेट पूरा होने पर पेआउट खुलेगा</span>`)
+                                    }
+                                </div>
                                 ${breakawayInfoHtml}
                             </td>
 
@@ -1141,16 +1308,18 @@
                             </td>
 
                             <td class="py-3.5 px-3 font-mono align-top">
-                                <div class="font-extrabold text-sm ${isStopped ? 'text-rose-400 line-through' : (canWithdrawNow ? 'text-emerald-400' : 'text-amber-300')}">$${rawDueUSDT.toFixed(2)} USDT</div>
-                                <div class="text-[10px] ${isStopped ? 'text-rose-400 font-bold' : 'text-gray-400'} mt-0.5">${isStopped ? 'पेमेंट रुका हुआ है' : (canWithdrawNow ? 'Min $10 Ready ✓' : 'Min $10 आवश्यक')}</div>
+                                <div class="font-extrabold text-sm ${!isQualified ? 'text-gray-400' : (isStopped ? 'text-rose-400 line-through' : (canWithdrawNow ? 'text-emerald-400' : 'text-amber-300'))}">$${rawDueUSDT.toFixed(2)} USDT</div>
+                                <div class="text-[10px] mt-0.5 ${!isQualified ? 'text-amber-300 font-bold' : (isStopped ? 'text-rose-400 font-bold' : 'text-gray-400')}">
+                                    ${!isQualified ? '🔒 Proper Promoter बनने पर खुलेगा' : (isStopped ? 'पेमेंट रुका हुआ है' : (canWithdrawNow ? 'Min $10 Ready ✓' : 'Min $10 आवश्यक'))}
+                                </div>
                             </td>
 
                             <td class="py-3.5 px-3 text-right align-top">
                                 <div class="flex flex-col items-end gap-1.5">
-                                    <button onclick="payLeaderUsdtOnChain('${wLower}', ${rawDueUSDT}, ${isStopped})" class="${canWithdrawNow ? 'usdt-btn cursor-pointer' : 'bg-slate-800 text-gray-500 cursor-not-allowed'} font-extrabold px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1">
-                                        <i class="fa-solid fa-dollar-sign"></i> ${isStopped ? 'Stopped' : 'Send USDT'}
+                                    <button onclick="payLeaderUsdtOnChain('${wLower}', ${rawDueUSDT}, ${isStopped}, ${isQualified})" class="${canWithdrawNow ? 'usdt-btn cursor-pointer' : 'bg-slate-800 text-gray-500 cursor-not-allowed'} font-extrabold px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1">
+                                        <i class="fa-solid fa-dollar-sign"></i> ${!isQualified ? 'Locked (Step 1)' : (isStopped ? 'Stopped' : 'Send USDT')}
                                     </button>
-                                    <div class="flex items-center gap-1">
+                                    <div class="flex items-center gap-1 flex-wrap justify-end">
                                         <input id="manualAmt_${wLower}" type="number" min="1" placeholder="$ Amt" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[10px] font-mono text-white">
                                         <button onclick="recordManualLeaderAdvance('${wLower}')" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2 py-1 rounded-lg text-[10px] font-bold text-amber-300 cursor-pointer" title="Manual Paid Log">
                                             + Log
@@ -1158,8 +1327,8 @@
                                         <button onclick="toggleLeaderPayoutStop('${wLower}')" class="${isStopped ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-400/50' : 'bg-amber-600/90 hover:bg-amber-500 text-white border-amber-400/50'} border px-2.5 py-1 rounded-lg text-[10px] font-extrabold cursor-pointer flex items-center gap-1" title="${isStopped ? 'Resume Payout' : 'Stop Payout'}">
                                             <i class="fa-solid ${isStopped ? 'fa-play' : 'fa-pause'}"></i> ${isStopped ? 'Resume' : 'Stop'}
                                         </button>
-                                        <button onclick="removeLeaderFromList('${wLower}')" class="bg-rose-950/90 hover:bg-rose-600 border border-rose-500/50 text-rose-300 hover:text-white px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer flex items-center gap-1 transition-colors" title="लीडर लिस्ट से Delete करें (मुख्य डेटाबेस सुरक्षित रहेगा)">
-                                            <i class="fa-solid fa-trash-can"></i> Delete
+                                        <button onclick="removeLeaderFromList('${wLower}')" class="bg-rose-950/90 hover:bg-rose-600 border border-rose-500/50 text-rose-300 hover:text-white px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer flex items-center gap-1 transition-colors" title="लिस्ट से Safe Remove करें (मुख्य डेटाबेस सुरक्षित रहेगा)">
+                                            <i class="fa-solid fa-user-minus"></i> Remove
                                         </button>
                                     </div>
                                 </div>
@@ -1170,6 +1339,7 @@
             }
 
             document.getElementById('kpiTotalLeaders').innerText = allLeaders.length;
+            document.getElementById('kpiQualifiedCount').innerText = `(${qualifiedPromotersCount} Proper ✓)`;
             document.getElementById('kpiTeamBusiness').innerText = `$${totalNetBizAll.toFixed(2)}`;
             document.getElementById('kpiTotalPaid').innerText = `$${totalPaidAll.toFixed(2)}`;
             document.getElementById('kpiPendingBonus').innerText = `$${totalDueAll.toFixed(2)}`;
