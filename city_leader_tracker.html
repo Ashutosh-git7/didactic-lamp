@@ -370,6 +370,9 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="startWeeklyRoundFromNow()" class="bg-rose-600 hover:bg-rose-500 text-white font-extrabold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-md" title="Start / Reset Weekly Counting Strictly From Current Time">
+                                <i class="fa-solid fa-play"></i> Start Round From Now
+                            </button>
                             <button onclick="postLaunchKickoffAnnouncement()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-md" title="Send Pre-Launch / Kickoff Announcement to Telegram Group">
                                 <i class="fa-solid fa-bullhorn"></i> Launch Kickoff Post
                             </button>
@@ -411,19 +414,19 @@
                     </div>
                 </div>
 
-                <!-- Scoring Legend (Tiered Upgrade + Total System Volume + Fairness) -->
+                <!-- Scoring Legend (Direct-Only Upgrade + Direct-Only Referral + Activity) -->
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] font-mono">
                     <div class="bg-slate-950/80 border border-amber-500/30 p-2 rounded-lg text-center">
-                        <span class="text-amber-300 block font-bold">Tiered ID Upgrade</span>
+                        <span class="text-amber-300 block font-bold">Self Tiered Upgrade</span>
                         <b class="text-white">1.5x–3.0x + Slab Bonus</b>
                     </div>
                     <div class="bg-slate-950/80 border border-slate-800 p-2 rounded-lg text-center">
-                        <span class="text-gray-400 block">Direct Joining (L1)</span>
-                        <b class="text-sky-300">+20 Pts/$10 + 25/ID</b>
+                        <span class="text-gray-400 block">Direct (L1) Upgrade</span>
+                        <b class="text-sky-300">+20 Pts/$10 (Direct Only)</b>
                     </div>
                     <div class="bg-slate-950/80 border border-slate-800 p-2 rounded-lg text-center">
-                        <span class="text-gray-400 block">Total Team Vol (L2+)</span>
-                        <b class="text-indigo-300">+25 Pts / $100 Vol</b>
+                        <span class="text-gray-400 block">Direct (L1) Joining</span>
+                        <b class="text-indigo-300">+20 Pts/$10 + 25/ID</b>
                     </div>
                     <div class="bg-slate-950/80 border border-slate-800 p-2 rounded-lg text-center">
                         <span class="text-gray-400 block">Self ID &amp; Reinvest</span>
@@ -1651,7 +1654,7 @@
         }
 
         // =========================================================================
-        // WEEKLY TEMPLEDA REWARD ARENA (CONTINUOUS CYCLE + TIERED UPGRADE + TELEGRAM)
+        // WEEKLY TEMPLEDA REWARD ARENA (STRICTLY FROM NOW + DIRECT-ONLY UPGRADES)
         // =========================================================================
         function getMonToSatWindow() {
             const now = new Date();
@@ -1667,22 +1670,44 @@
             sundayEnd.setHours(23, 59, 59, 999);
 
             const cfg = { ...getDefaultWeeklyRewardConfig(), ...(isolatedLeaderState.weeklyRewardConfig || {}) };
-            const launchTs = Number(cfg.campaignLaunchTs || 0);
-            const isFirstLaunchRound = launchTs > monday.getTime() && launchTs <= sundayEnd.getTime();
-            const activeStartTs = isFirstLaunchRound ? launchTs : monday.getTime();
+            const launchTs = Number(cfg.campaignLaunchTs || Date.now());
+            const activeStartTs = Math.max(monday.getTime(), launchTs);
+            const isCustomLaunchStart = launchTs > monday.getTime();
 
-            const fmtOpts = { day: '2-digit', month: 'short' };
-            const startLabel = new Date(activeStartTs).toLocaleDateString('en-IN', fmtOpts);
-            const endLabel = sundayEnd.toLocaleDateString('en-IN', fmtOpts);
+            const fmtOpts = { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' };
+            const startLabel = new Date(activeStartTs).toLocaleString('en-IN', fmtOpts);
+            const endLabel = sundayEnd.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
 
             return {
                 startTs: activeStartTs,
                 endTs: sundayEnd.getTime(),
-                label: isFirstLaunchRound
-                    ? `Launch Round: ${startLabel} (Now) → ${endLabel} (Next Sun)`
-                    : `${startLabel} (Mon) → ${endLabel} (Sun)`
+                label: isCustomLaunchStart
+                    ? `Active From: ${startLabel} → ${endLabel} (Sun)`
+                    : `${new Date(monday).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} (Mon) → ${endLabel} (Sun)`
             };
         }
+
+        window.startWeeklyRoundFromNow = async function() {
+            if (!isAuthorizedAdmin) { enforceAdminLockScreen(); return; }
+            const nowTs = Date.now();
+            const prevCfg = { ...getDefaultWeeklyRewardConfig(), ...(isolatedLeaderState.weeklyRewardConfig || {}) };
+            isolatedLeaderState.weeklyRewardConfig = {
+                ...prevCfg,
+                campaignLaunchTs: nowTs
+            };
+            try {
+                await persistIsolatedLeaderState();
+                window.renderAllViews();
+                const startFmt = new Date(nowTs).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+                showAlert(
+                    "नया वीकली राउंड अभी से शुरू हो गया है! 🚀",
+                    `अब <b>${escapeHtml(startFmt)} IST</b> के बाद होने वाले सभी नए <b>Self Upgrades, Direct (L1) Upgrades, Direct Joinings, Reinvest/Clones और Withdrawals</b> ही इस हफ्ते के लीडरबोर्ड में गिने जाएंगे। (पुराने पेआउट रिकॉर्ड सुरक्षित हैं।)`,
+                    "✅"
+                );
+            } catch (e) {
+                showAlert("अपडेट एरर ⚠️", escapeHtml(e.message || "राउंड रीसेट नहीं हो सका।"), "⚠️");
+            }
+        };
 
         // Tiered Amount-Based Upgrade Scoring Engine (Rewards larger & consistent upgrades fairly)
         function calculateTieredUpgradeScore(upgradeAmount) {
@@ -1704,7 +1729,7 @@
             const win = getMonToSatWindow();
             latestWeekWindow = win;
             const badgeEl = document.getElementById('weeklyCycleDateBadge');
-            if (badgeEl) badgeEl.innerText = `Active Round: ${win.label}`;
+            if (badgeEl) badgeEl.innerText = `${win.label}`;
 
             const statsMap = new Map();
 
@@ -1723,31 +1748,32 @@
                         upgradeCount: 0,
                         upgradePoints: 0,
                         directUsd: 0,
+                        directUpgradeUsd: 0,
                         directCount: 0,
-                        teamDownlineUsd: 0,
                         cloneReinvestCount: 0,
                         withdrawalCount: 0,
                         withdrawalUsd: 0,
                         activeDays: new Set(),
-                        totalSystemVolume: 0,
+                        totalDirectVolume: 0,
                         score: 0
                     });
                 }
                 return statsMap.get(wLow);
             }
 
-            // 1. Scan Investments & ID Upgrades (Self + Direct L1 + Downline Team Volume)
+            // 1. Scan Investments & ID Upgrades STRICTLY AFTER win.startTs (Self + Direct L1 Only — No Deep Downline Team)
             for (let i = 0; i < mainInvestmentRecords.length; i++) {
                 const r = mainInvestmentRecords[i];
                 if (!r || !r.wallet) continue;
                 const ts = Number(r.createdAt || r.ts || r.timestamp || 0);
-                if (ts > 0 && (ts < win.startTs || ts > win.endTs)) continue;
+                // Strictly require valid timestamp within [win.startTs, win.endTs] so old records before start are NOT counted
+                if (!ts || ts < win.startTs || ts > win.endTs) continue;
 
                 const amt = Number(r.amount || 0);
                 if (amt <= 0) continue;
 
                 const rType = String(r.type || 'DIRECT').toUpperCase();
-                const dayKey = ts > 0 ? new Date(ts).toDateString() : 'TODAY';
+                const dayKey = new Date(ts).toDateString();
 
                 const investorEntry = ensureUserEntry(r.wallet);
                 if (investorEntry) {
@@ -1761,100 +1787,77 @@
                     investorEntry.activeDays.add(dayKey);
                 }
 
-                // Walk Upline Sponsor Chain to credit Direct Referral (L1) & Total Team System Volume (L2+)
+                // Credit ONLY Direct Sponsor (Level 1) — Deep downline (L2+) upgrades/investments are NOT added
                 const invLow = String(r.wallet).trim().toLowerCase();
                 const invUserObj = mainUsersMap[invLow] || {};
-                let currSponsor = String(r.sponsor || r.referrer || invUserObj.sponsor || invUserObj.referrer || '').trim().toLowerCase();
-                let depth = 1;
-                const visitedSponsors = new Set([invLow]);
+                const directSponsor = String(r.sponsor || r.referrer || invUserObj.sponsor || invUserObj.referrer || '').trim().toLowerCase();
 
-                while (currSponsor && !visitedSponsors.has(currSponsor) && depth <= 15) {
-                    visitedSponsors.add(currSponsor);
-                    const sponEntry = ensureUserEntry(currSponsor);
+                if (directSponsor && directSponsor !== invLow) {
+                    const sponEntry = ensureUserEntry(directSponsor);
                     if (sponEntry) {
-                        if (depth === 1) {
-                            sponEntry.directUsd += amt;
-                            if (rType !== 'UPGRADE') sponEntry.directCount += 1;
+                        if (rType === 'UPGRADE') {
+                            sponEntry.directUpgradeUsd += amt;
                         } else {
-                            sponEntry.teamDownlineUsd += amt;
+                            sponEntry.directUsd += amt;
+                            sponEntry.directCount += 1;
                         }
                         sponEntry.activeDays.add(dayKey);
                     }
-                    const nextU = mainUsersMap[currSponsor];
-                    currSponsor = nextU ? String(nextU.sponsor || nextU.referrer || '').trim().toLowerCase() : '';
-                    depth++;
                 }
             }
 
-            // 2. Scan Reinvestments / Clones
+            // 2. Scan Reinvestments / Clones strictly after win.startTs
             for (let i = 0; i < mainCloneRecords.length; i++) {
                 const c = mainCloneRecords[i];
                 const w = c && (c.wallet || c.user || c.address);
                 if (!w) continue;
                 const ts = Number(c.createdAt || c.ts || c.timestamp || 0);
-                if (ts > 0 && (ts < win.startTs || ts > win.endTs)) continue;
+                if (!ts || ts < win.startTs || ts > win.endTs) continue;
                 const entry = ensureUserEntry(w);
                 if (entry) {
                     entry.cloneReinvestCount += 1;
-                    entry.activeDays.add(ts > 0 ? new Date(ts).toDateString() : 'TODAY');
+                    entry.activeDays.add(new Date(ts).toDateString());
                 }
             }
 
-            // 3. Scan Withdrawals
+            // 3. Scan Withdrawals strictly after win.startTs
             for (let i = 0; i < mainWithdrawalRecords.length; i++) {
                 const wd = mainWithdrawalRecords[i];
                 const w = wd && (wd.wallet || wd.user || wd.address);
                 if (!w) continue;
                 const ts = Number(wd.createdAt || wd.ts || wd.timestamp || 0);
-                if (ts > 0 && (ts < win.startTs || ts > win.endTs)) continue;
+                if (!ts || ts < win.startTs || ts > win.endTs) continue;
                 const entry = ensureUserEntry(w);
                 if (entry) {
                     entry.withdrawalCount += 1;
                     entry.withdrawalUsd += Number(wd.amount || 0);
-                    entry.activeDays.add(ts > 0 ? new Date(ts).toDateString() : 'TODAY');
+                    entry.activeDays.add(new Date(ts).toDateString());
                 }
             }
 
-            // 4. Fallback: Active users registered in current window if investmentRecords has sparse entries
-            if (statsMap.size === 0) {
-                for (let i = 0; i < indexedAllUsersList.length; i++) {
-                    const u = indexedAllUsersList[i];
-                    const fullU = mainUsersMap[u.wLower] || {};
-                    const regTs = Number(fullU.activatedAt || fullU.registeredAt || 0);
-                    if (u.selfInv > 0 && (regTs === 0 || (regTs >= win.startTs && regTs <= win.endTs))) {
-                        const entry = ensureUserEntry(u.wallet);
-                        if (entry) {
-                            entry.selfUsd = u.selfInv;
-                            entry.activeDays.add('ACTIVE');
-                        }
-                    }
-                    if (statsMap.size >= 15) break;
-                }
-            }
-
-            // 5. Compute Fair Weighted Score & Total System Volume Brought by User
+            // 4. Compute Fair Direct-Only Weighted Score & Direct Volume
             const rankedList = Array.from(statsMap.values()).map(item => {
                 const streakBonus = item.activeDays.size >= 3 ? 50 : 0;
-                const totalSystemVolume = Number((item.selfUsd + item.upgradeUsd + item.directUsd + item.teamDownlineUsd).toFixed(2));
+                const totalDirectVolume = Number((item.selfUsd + item.upgradeUsd + item.directUsd + item.directUpgradeUsd).toFixed(2));
                 const score = Math.round(
                     item.upgradePoints +
                     ((item.selfUsd / 10) * 10) +
                     ((item.directUsd / 10) * 20) +
+                    ((item.directUpgradeUsd / 10) * 20) +
                     (item.directCount * 25) +
-                    ((item.teamDownlineUsd / 100) * 25) +
                     (item.cloneReinvestCount * 20) +
                     (item.withdrawalCount * 5) +
                     streakBonus
                 );
                 return {
                     ...item,
-                    totalSystemVolume,
+                    totalDirectVolume,
                     streakBonus,
                     score
                 };
             });
 
-            rankedList.sort((a, b) => b.score - a.score || b.totalSystemVolume - a.totalSystemVolume || b.upgradeUsd - a.upgradeUsd);
+            rankedList.sort((a, b) => b.score - a.score || b.totalDirectVolume - a.totalDirectVolume || b.upgradeUsd - a.upgradeUsd);
             latestWeeklyTop10 = rankedList.slice(0, 10);
             return latestWeeklyTop10;
         }
@@ -2010,12 +2013,12 @@
                 `🥉 <b>3rd Bronze Achiever:</b> ${r3} TempleDA Tokens`,
                 `━━━━━━━━━━━━━━━━━━━━`,
                 `⚡ <b>How to Climb to Rank #1 (Fair Weighted Score):</b>`,
-                `• <b>Tiered ID Upgrades:</b> Higher upgrade slabs earn <b>1.5x to 3.0x Points + Slab Bonus</b>`,
-                `• <b>Direct Referrals (L1):</b> +20 Pts per $10 + 25 Bonus Pts per Active Direct`,
-                `• <b>Total Team Volume (L2+):</b> +25 Pts per $100 Team Volume`,
-                `• <b>Self Activation, Reinvest/Clones &amp; Withdrawals:</b> Every action boosts your live score!`,
+                `⚡ <b>How to Climb to Rank #1 (Direct-Only Fair Weighted Score):</b>`,
+                `• <b>Self Tiered ID Upgrades:</b> Higher upgrade slabs earn <b>1.5x to 3.0x Points + Slab Bonus</b>`,
+                `• <b>Direct Referrals (L1 Only):</b> +20 Pts per $10 Direct Joining &amp; Direct Upgrade + 25 Bonus Pts per Active Direct`,
+                `• <b>Self Activation, Reinvest/Clones &amp; Withdrawals:</b> Every personal &amp; direct action boosts your live score!`,
                 `━━━━━━━━━━━━━━━━━━━━`,
-                `📊 <i>Daily Top 10 Leaderboard updates will be posted 4 times every day (10:00 AM, 02:00 PM, 06:00 PM &amp; 09:30 PM IST). Upgrade your ID and build your team now!</i>`
+                `📊 <i>Daily Top 10 Leaderboard updates will be posted 4 times every day (10:00 AM, 02:00 PM, 06:00 PM &amp; 09:30 PM IST). Upgrade your ID and sponsor direct members now!</i>`
             ].join('\n');
 
             await sendDirectTelegramBotMessage(launchMsg, false, "HTML");
@@ -2042,7 +2045,7 @@
                 `📅 <b>Round:</b> ${escapeHtml(win.label)}`,
                 `⏰ <b>Updated:</b> ${escapeHtml(nowStr)} IST`,
                 `━━━━━━━━━━━━━━━━━━━━`,
-                `<b>TOP 10 MOST ACTIVE PERFORMERS</b> (Tiered Upgrade + Total System Vol):`,
+                `<b>TOP 10 MOST ACTIVE PERFORMERS</b> (Self + Direct L1 Only):`,
                 ``
             ];
 
@@ -2055,10 +2058,10 @@
                     const upgBonusTag = u.upgradePoints > 0 ? ` (+${u.upgradePoints} Pts)` : '';
                     if (idx < 3) {
                         lines.push(`${medal} <b>${escapeHtml(u.name)}</b> (<code>${shortWal}</code>) — <b>${u.score} Pts</b>`);
-                        lines.push(`   └ 📦 <b>Total System Vol:</b> <b>$${u.totalSystemVolume.toFixed(0)}</b> | ⬆️ <b>Upgrade:</b> <b>$${u.upgradeUsd.toFixed(0)}</b>${upgBonusTag}`);
-                        lines.push(`   └ Self: $${u.selfUsd.toFixed(0)} | Direct: $${u.directUsd.toFixed(0)} | Team Vol: $${u.teamDownlineUsd.toFixed(0)} | Clone: ${u.cloneReinvestCount} | Wd: ${u.withdrawalCount}`);
+                        lines.push(`   └ 📦 <b>Direct+Self Vol:</b> <b>$${u.totalDirectVolume.toFixed(0)}</b> | ⬆️ <b>Self Upgrade:</b> <b>$${u.upgradeUsd.toFixed(0)}</b>${upgBonusTag}`);
+                        lines.push(`   └ Self: $${u.selfUsd.toFixed(0)} | Direct Join: $${u.directUsd.toFixed(0)} | Direct Upg: $${u.directUpgradeUsd.toFixed(0)} | Clone: ${u.cloneReinvestCount} | Wd: ${u.withdrawalCount}`);
                     } else {
-                        lines.push(`${medal} <b>${escapeHtml(u.name)}</b> (<code>${shortWal}</code>) — <b>${u.score} Pts</b> <i>(Total Vol: $${u.totalSystemVolume.toFixed(0)} | Upgrade: $${u.upgradeUsd.toFixed(0)})</i>`);
+                        lines.push(`${medal} <b>${escapeHtml(u.name)}</b> (<code>${shortWal}</code>) — <b>${u.score} Pts</b> <i>(Direct+Self Vol: $${u.totalDirectVolume.toFixed(0)} | Self Upg: $${u.upgradeUsd.toFixed(0)} | Direct Upg: $${u.directUpgradeUsd.toFixed(0)})</i>`);
                     }
                 });
 
@@ -2100,7 +2103,7 @@
                     const shortWal = `${u.wallet.slice(0, 6)}...${u.wallet.slice(-4)}`;
                     lines.push(`<b>${rankTitle}</b>`);
                     lines.push(`👤 <b>Winner:</b> ${escapeHtml(u.name)} (<code>${shortWal}</code>)`);
-                    lines.push(`📊 <b>Score:</b> <b>${u.score} Pts</b> | 📦 <b>Total System Vol:</b> <b>$${u.totalSystemVolume.toFixed(0)}</b> | ⬆️ <b>Upgrade:</b> <b>$${u.upgradeUsd.toFixed(0)}</b>`);
+                    lines.push(`📊 <b>Score:</b> <b>${u.score} Pts</b> | 📦 <b>Direct+Self Vol:</b> <b>$${u.totalDirectVolume.toFixed(0)}</b> | ⬆️ <b>Self Upgrade:</b> <b>$${u.upgradeUsd.toFixed(0)}</b> | <b>Direct Upg:</b> <b>$${u.directUpgradeUsd.toFixed(0)}</b>`);
                     lines.push(`🎁 <b>Declared Reward:</b> <b>${prizeArr[idx]} TempleDA Tokens</b> 💎`);
                     lines.push(``);
                 });
@@ -2108,7 +2111,7 @@
                 if (top10.length > 3) {
                     lines.push(`👏 <b>Top 4 – 10 Weekly Contenders:</b>`);
                     top10.slice(3).forEach((u, i) => {
-                        lines.push(`${i + 4}️⃣ ${escapeHtml(u.name)} — <b>${u.score} Pts</b> <i>(Total Vol: $${u.totalSystemVolume.toFixed(0)} | Upgrade: $${u.upgradeUsd.toFixed(0)})</i>`);
+                        lines.push(`${i + 4}️⃣ ${escapeHtml(u.name)} — <b>${u.score} Pts</b> <i>(Direct+Self Vol: $${u.totalDirectVolume.toFixed(0)} | Self Upg: $${u.upgradeUsd.toFixed(0)})</i>`);
                     });
                 }
             }
@@ -2127,12 +2130,12 @@
                 `━━━━━━━━━━━━━━━━━━━━`,
                 `🏆 <b>Title:</b> ${medal}`,
                 `👤 <b>Winner:</b> ${escapeHtml(winnerObj.name)} (<code>${shortWal}</code>)`,
-                `📊 <b>Weekly Performance:</b> <b>${winnerObj.score} Pts</b> | Total System Vol: <b>$${winnerObj.totalSystemVolume.toFixed(0)}</b> | Upgrade: <b>$${winnerObj.upgradeUsd.toFixed(0)}</b>`,
+                `📊 <b>Weekly Performance:</b> <b>${winnerObj.score} Pts</b> | Direct+Self Vol: <b>$${winnerObj.totalDirectVolume.toFixed(0)}</b> | Self Upgrade: <b>$${winnerObj.upgradeUsd.toFixed(0)}</b>`,
                 `💎 <b>Reward Dispatched:</b> <b>${tokensSent} TempleDA Tokens</b>`,
                 `🔗 <b>BscScan Proof:</b> <a href="https://bscscan.com/tx/${txHash}">View Transaction</a>`,
                 `━━━━━━━━━━━━━━━━━━━━`,
                 `👏 <i>Congratulations on your well-earned victory! Your declared TempleDA Token reward has been transferred directly to your BEP-20 wallet.</i>`,
-                `🚀 <i>Keep upgrading your ID and expanding your direct &amp; team volume—you could be our next Sunday Champion!</i>`
+                `🚀 <i>Keep upgrading your ID and expanding your direct referrals—you could be our next Sunday Champion!</i>`
             ].join('\n');
         }
 
@@ -2573,10 +2576,10 @@
                                     <div class="font-mono text-[10px] text-gray-400 break-all">${escapeHtml(u.wallet)}</div>
 
                                     <div class="grid grid-cols-2 gap-1.5 bg-slate-950/90 p-2 rounded-xl border border-slate-800 mt-2.5 font-mono text-[10px]">
-                                        <div>Total Sys Vol: <b class="text-emerald-400">$${u.totalSystemVolume.toFixed(0)}</b></div>
-                                        <div>Upgrade: <b class="text-amber-300">$${u.upgradeUsd.toFixed(0)} (+${u.upgradePoints}p)</b></div>
-                                        <div>Direct (L1): <b class="text-sky-300">$${u.directUsd.toFixed(0)}</b></div>
-                                        <div>Team (L2+): <b class="text-indigo-300">$${u.teamDownlineUsd.toFixed(0)}</b></div>
+                                        <div>Direct+Self Vol: <b class="text-emerald-400">$${u.totalDirectVolume.toFixed(0)}</b></div>
+                                        <div>Self Upgrade: <b class="text-amber-300">$${u.upgradeUsd.toFixed(0)} (+${u.upgradePoints}p)</b></div>
+                                        <div>Direct Join (L1): <b class="text-sky-300">$${u.directUsd.toFixed(0)}</b></div>
+                                        <div>Direct Upg (L1): <b class="text-indigo-300">$${u.directUpgradeUsd.toFixed(0)}</b></div>
                                     </div>
                                 </div>
 
@@ -2610,11 +2613,11 @@
                                 </td>
                                 <td class="py-3 px-3 font-mono text-[11px]">
                                     <div class="text-gray-200">
-                                        Total Sys Vol: <b class="text-emerald-400">$${u.totalSystemVolume.toFixed(0)}</b> •
-                                        Upgrade: <b class="text-amber-300">$${u.upgradeUsd.toFixed(0)} (+${u.upgradePoints} Pts)</b>
+                                        Direct+Self Vol: <b class="text-emerald-400">$${u.totalDirectVolume.toFixed(0)}</b> •
+                                        Self Upg: <b class="text-amber-300">$${u.upgradeUsd.toFixed(0)} (+${u.upgradePoints} Pts)</b>
                                     </div>
                                     <div class="text-[10px] text-gray-400 mt-0.5">
-                                        Self: $${u.selfUsd.toFixed(0)} • Direct: $${u.directUsd.toFixed(0)} (${u.directCount}) • Team: $${u.teamDownlineUsd.toFixed(0)} • Clone: ${u.cloneReinvestCount} • Wd: ${u.withdrawalCount}
+                                        Self: $${u.selfUsd.toFixed(0)} • Direct Join: $${u.directUsd.toFixed(0)} (${u.directCount}) • Direct Upg: $${u.directUpgradeUsd.toFixed(0)} • Clone: ${u.cloneReinvestCount} • Wd: ${u.withdrawalCount}
                                     </div>
                                 </td>
                                 <td class="py-3 px-3 font-mono font-extrabold text-sm text-amber-300">${u.score} Pts</td>
