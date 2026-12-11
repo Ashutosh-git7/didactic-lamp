@@ -312,6 +312,9 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <span id="uiTelegramSourceBadge" class="text-[10px] font-mono bg-slate-900 text-sky-300 border border-sky-500/30 px-2.5 py-1 rounded-full">Checking Bot Config...</span>
+                        <button onclick="scanAndSaveTelegramFromMainSource()" class="bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 font-extrabold px-3 py-1 rounded-xl text-[11px] cursor-pointer flex items-center gap-1.5" title="Main DApp सोर्स से Telegram Bot Token व Chat ID स्कैन करके सीधे Save करें">
+                            <i class="fa-solid fa-radar"></i> Scan &amp; Save Source
+                        </button>
                         <label class="inline-flex items-center gap-1.5 bg-emerald-950/70 border border-emerald-500/40 px-3 py-1 rounded-xl cursor-pointer font-bold text-emerald-300">
                             <input id="chkAutoSchedule4x" type="checkbox" onchange="saveTelegramBotConfig()" class="accent-emerald-500">
                             <span>4-Time Auto-Schedule ON</span>
@@ -457,90 +460,90 @@
             <h3 class="text-sm sm:text-base font-extrabold text-white mb-3 flex items-center gap-2">
                 <i class="fa-solid fa-clock-rotate-left text-emerald-400"></i> प्रमोटर्स 10% USDT पेआउट रिकॉर्ड (Audit Log)
             </h3>
-            <div id="leaderPayoutHistoryList" class="space-y-2 max-h-60 overflow-y-auto text-xs">
-                <div class="text-gray-500 text-center py-4">अभी तक कोई प्रमोटर्स USDT पेआउट रिकॉर्ड नहीं है।</div>
-            </div>
-        </section>
+        // Dynamic On-Demand Scanner: Scans Main Firebase Nodes (Read-Only), fills inputs, and saves once into isolated config
+        window.fetchTelegramConfigFromMainSource = async function(showFeedback = false, autoPersistOnce = false) {
+            await authReadyPromise;
+            const candidateNodes = [
+                MAIN_STATE_NODE,
+                "infinity_pool_v1/config",
+                "infinity_pool_v1/settings",
+                "infinity_pool_v1/telegram",
+                "infinity_pool_v1",
+                "config",
+                "settings",
+                "telegram",
+                "admin_config",
+                "bot_config"
+            ];
 
-    </main>
+            for (const pathNode of candidateNodes) {
+                try {
+                    const snap = await get(ref(db, pathNode));
+                    if (snap.exists()) {
+                        const detected = detectTelegramConfigFromMainSource(snap.val());
+                        if (detected.botToken || detected.chatId) {
+                            if (detected.botToken) mainSourceTelegramConfig.botToken = detected.botToken;
+                            if (detected.chatId) mainSourceTelegramConfig.chatId = detected.chatId;
+                            if (mainSourceTelegramConfig.botToken && mainSourceTelegramConfig.chatId) break;
+                        }
+                    }
+                } catch (e) {}
+            }
 
-    <!-- Select / Add to Step 1 Modal with City Input -->
-    <div id="approveModal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-        <div class="glass-panel w-full max-w-md rounded-2xl p-6 border border-amber-400/50 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-user-check text-amber-400"></i> Step 1: प्रमोटर्स लिस्ट में शामिल करें
-                </h3>
-                <button onclick="document.getElementById('approveModal').style.display='none'" class="text-gray-400 hover:text-white cursor-pointer">
-                    <i class="fa-solid fa-times"></i>
-                </button>
-            </div>
-            <div id="approveModalDetails" class="bg-slate-950/90 border border-slate-800 p-3.5 rounded-xl text-xs space-y-1.5 text-gray-300"></div>
-            <div class="text-xs">
-                <label class="block text-gray-300 font-bold mb-1">शहर / एरिया का नाम दर्ज करें *</label>
-                <input id="approveModalCityInput" type="text" placeholder="जैसे: Ranchi, Patna, Delhi, Team-Alpha" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
-            </div>
-            <div class="bg-sky-950/50 border border-sky-500/30 p-2.5 rounded-xl text-[11px] text-sky-300">
-                <b>नियम:</b> लिस्ट में शामिल होने के बाद <b>$100 Self ID</b> व <b>$1,000 Direct+Team बिज़नेस</b> पूरा होने पर यह <b>Qualified Promoter</b> बनेगा। आप Step 1 से ही कभी भी इन्हें <b>Remove (लिस्ट से बाहर)</b> कर सकते हैं।
-            </div>
-            <div class="flex justify-end gap-2 pt-1">
-                <button onclick="document.getElementById('approveModal').style.display='none'" class="bg-slate-800 border border-slate-600 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">रद्द करें</button>
-                <button id="btnConfirmApproveLeader" onclick="confirmApproveLeaderFromModal()" class="gold-btn px-5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
-                    ✅ Step 1 में शामिल करें
-                </button>
-            </div>
-        </div>
-    </div>
+            // Populate input boxes on screen if found
+            const tokInp = document.getElementById('inpTgBotToken');
+            const chatInp = document.getElementById('inpTgChatId');
+            if (tokInp && mainSourceTelegramConfig.botToken && !tokInp.value.trim()) {
+                tokInp.value = mainSourceTelegramConfig.botToken;
+            }
+            if (chatInp && mainSourceTelegramConfig.chatId && !chatInp.value.trim()) {
+                chatInp.value = mainSourceTelegramConfig.chatId;
+            }
 
-    <!-- Safe Remove Promoter Confirmation Modal (100% Isolated from Main DApp DB) -->
-    <div id="deleteLeaderModal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-        <div class="glass-panel w-full max-w-md rounded-2xl p-6 border-2 border-rose-500/50 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-extrabold text-rose-400 flex items-center gap-2">
-                    <i class="fa-solid fa-user-minus"></i> प्रमोटर्स लिस्ट से हटाएँ (Safe Remove)
-                </h3>
-                <button onclick="document.getElementById('deleteLeaderModal').style.display='none'" class="text-gray-400 hover:text-white cursor-pointer">
-                    <i class="fa-solid fa-times"></i>
-                </button>
-            </div>
-            <div id="deleteLeaderDetails" class="bg-slate-950/90 border border-slate-800 p-3.5 rounded-xl text-xs space-y-1.5 text-gray-300"></div>
-            <div class="bg-emerald-950/50 border border-emerald-500/30 p-3 rounded-xl text-[11px] text-emerald-300 flex items-start gap-2">
-                <i class="fa-solid fa-shield-halved text-amber-400 mt-0.5"></i>
-                <span><b>100% सुरक्षित (कोई डेटा डिलीट नहीं होगा):</b> यहाँ से Remove करने पर केवल इसी प्रमोटर्स ट्रैकर लिस्ट से इनका नाम हटेगा। मुख्य TGIP DApp डेटाबेस, इनकी ID, टीम या वॉलेट बैलेंस पूरी तरह सुरक्षित रहेगा।</span>
-            </div>
-            <div class="flex justify-end gap-2 pt-1">
-                <button onclick="document.getElementById('deleteLeaderModal').style.display='none'" class="bg-slate-800 border border-slate-600 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">रद्द करें</button>
-                <button id="btnConfirmDeleteLeader" onclick="confirmDeleteLeaderFromModal()" class="bg-rose-600 hover:bg-rose-500 text-white px-5 py-2 rounded-xl text-xs font-extrabold cursor-pointer shadow-lg flex items-center gap-1.5">
-                    <i class="fa-solid fa-user-minus"></i> हाँ, लिस्ट से Remove करें
-                </button>
-            </div>
-        </div>
-    </div>
+            // Save once into isolatedLeaderState so it never needs repeated scanning or extra alerts
+            if (autoPersistOnce && (mainSourceTelegramConfig.botToken || mainSourceTelegramConfig.chatId)) {
+                const prevCfg = isolatedLeaderState.telegramConfig || {};
+                const finalToken = mainSourceTelegramConfig.botToken || prevCfg.botToken || "";
+                const finalChat = mainSourceTelegramConfig.chatId || prevCfg.chatId || "";
+                if (finalToken !== prevCfg.botToken || finalChat !== prevCfg.chatId) {
+                    isolatedLeaderState.telegramConfig = {
+                        botToken: finalToken,
+                        chatId: finalChat,
+                        autoSchedule4x: Boolean(prevCfg.autoSchedule4x),
+                        lastSentSlots: prevCfg.lastSentSlots || {}
+                    };
+                    await persistIsolatedLeaderState().catch(() => {});
+                }
+            }
 
-    <!-- General Notification Modal -->
-    <div id="infoModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-        <div class="glass-panel w-full max-w-md rounded-2xl p-6 border border-amber-400/40 text-center space-y-3">
-            <div id="mIcon" class="text-4xl">🔔</div>
-            <h3 id="mTitle" class="text-lg font-extrabold text-white">सूचना</h3>
-            <div id="mBody" class="text-xs text-gray-300 leading-relaxed"></div>
-            <button onclick="document.getElementById('infoModal').style.display='none'" class="gold-btn px-6 py-2 rounded-xl text-xs font-extrabold cursor-pointer">ठीक है (Close)</button>
-        </div>
-    </div>
+            window.renderAllViews();
+            if (showFeedback) {
+                if (mainSourceTelegramConfig.botToken && mainSourceTelegramConfig.chatId) {
+                    showAlert(
+                        "Scan & Save सफल! ✅",
+                        `Main Source से Bot Token और Group Chat ID (<code>${escapeHtml(mainSourceTelegramConfig.chatId)}</code>) स्कैन होकर बॉक्स में भर गया है और <b>एक ही बार में परमानेंट Save</b> हो गया है।`,
+                        "✅"
+                    );
+                } else if (mainSourceTelegramConfig.botToken || mainSourceTelegramConfig.chatId) {
+                    showAlert(
+                        "आंशिक डेटा स्कैन हुआ ⚠️",
+                        `स्कैन में ${mainSourceTelegramConfig.botToken ? '<b>Bot Token</b> मिल गया है' : '<b>Chat ID</b> मिल गई है'}। बाकी खाली बॉक्स भरकर <b>Save Bot Config</b> दबा दें—वह एक बार में सेव हो जाएगा।`,
+                        "⚠️"
+                    );
+                } else {
+                    showAlert(
+                        "Main Source में Telegram कोड नहीं मिला ℹ️",
+                        "मुख्य Firebase नोड्स में कोई सेव किया हुआ Bot Token / Chat ID नहीं मिला—कृपया नीचे बॉक्स में एक बार डालकर <b>Save Bot Config</b> दबा दें, फिर हमेशा सेव रहेगा।",
+                        "ℹ️"
+                    );
+                }
+            }
+            return mainSourceTelegramConfig;
+        };
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getDatabase, ref, onValue, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-        // Firebase Configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyBZh-Wg8JK5x4kBCag8zxDXw-eVY_LZmUw",
-            authDomain: "tmpl-cd770.firebaseapp.com",
-            databaseURL: "https://tmpl-cd770-default-rtdb.firebaseio.com/",
-            projectId: "tmpl-cd770",
-            storageBucket: "tmpl-cd770.firebasestorage.app",
-            messagingSenderId: "383728687521",
-            appId: "1:383728687521:web:b3ac6cd7fde979cb8b13e0"
+        window.scanAndSaveTelegramFromMainSource = async function() {
+            if (!isAuthorizedAdmin) { enforceAdminLockScreen(); return; }
+            await window.fetchTelegramConfigFromMainSource(true, true);
         };
 
         const fbApp = initializeApp(firebaseConfig);
@@ -768,83 +771,78 @@
                 statusEl.innerText = loadedFromCloud ? "Cloud Synced ✓" : "Local Ready ✓";
             }
         };
+        // Helper: Deep-Scan any Firebase object for Telegram Bot Token & Group Chat ID (Read-Only)
+        function detectTelegramConfigFromMainSource(rawObj) {
+            if (!rawObj || typeof rawObj !== 'object') return { botToken: "", chatId: "" };
+            let foundToken = "";
+            let foundChatId = "";
+            const visited = new Set();
 
-        function enforceAdminLockScreen(errorMsg = "") {
-            const overlay = document.getElementById('adminSecurityLockOverlay');
-            const errBox = document.getElementById('lockErrorBox');
-            if (isAuthorizedAdmin) {
-                if (overlay) overlay.style.display = 'none';
-            } else {
-                if (overlay) overlay.style.display = 'flex';
-                if (errBox) {
-                    if (errorMsg) {
-                        errBox.innerHTML = errorMsg;
-                        errBox.classList.remove('hidden');
-                    } else {
-                        errBox.classList.add('hidden');
+            function scanNode(node, depth) {
+                if (!node || typeof node !== 'object' || visited.has(node) || depth > 5) return;
+                visited.add(node);
+
+                for (const [k, v] of Object.entries(node)) {
+                    const keyLow = String(k || '').toLowerCase();
+                    if (typeof v === 'string' || typeof v === 'number') {
+                        const valStr = String(v).trim();
+                        if (!valStr) continue;
+                        // Match Telegram Bot Token pattern (e.g. 123456789:AAH...) or explicit token key
+                        if (!foundToken && (/^\d{7,12}:[A-Za-z0-9_-]{25,}$/.test(valStr) || (keyLow.includes('bot') && keyLow.includes('token')) || keyLow === 'telegrambottoken')) {
+                            if (valStr.includes(':')) foundToken = valStr;
+                        }
+                        // Match Telegram Chat ID key or negative supergroup ID (-100...)
+                        if (!foundChatId && (keyLow.includes('chatid') || keyLow.includes('chat_id') || keyLow.includes('groupchat') || keyLow.includes('telegramgroup') || keyLow === 'groupid')) {
+                            foundChatId = valStr;
+                        }
+                    } else if (typeof v === 'object') {
+                        scanNode(v, depth + 1);
                     }
                 }
             }
+
+            scanNode(rawObj, 0);
+            return { botToken: foundToken, chatId: foundChatId };
         }
 
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
+        // Dynamic On-Demand Fetcher: Reads Telegram Bot Token & Chat ID directly from Main Firebase Nodes whenever needed
+        window.fetchTelegramConfigFromMainSource = async function(showFeedback = false) {
+            await authReadyPromise;
+            const candidateNodes = [
+                MAIN_STATE_NODE,
+                "infinity_pool_v1/config",
+                "infinity_pool_v1/settings",
+                "infinity_pool_v1/telegram",
+                "infinity_pool_v1",
+                "config",
+                "settings",
+                "telegram"
+            ];
 
-        function showAlert(title, bodyHtml, icon = "🔔") {
-            const modal = document.getElementById('infoModal');
-            if (!modal) return;
-            document.getElementById('mIcon').innerText = icon;
-            document.getElementById('mTitle').innerText = title;
-            document.getElementById('mBody').innerHTML = bodyHtml;
-            modal.style.display = 'flex';
-        }
-
-        function copyTextWithFallback(textToCopy, successTitle, successBody) {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(textToCopy).then(() => {
-                    showAlert(successTitle, successBody, "✅");
-                }).catch(() => {
-                    fallbackExecCopy(textToCopy, successTitle, successBody);
-                });
-            } else {
-                fallbackExecCopy(textToCopy, successTitle, successBody);
+            for (const pathNode of candidateNodes) {
+                try {
+                    const snap = await get(ref(db, pathNode));
+                    if (snap.exists()) {
+                        const detected = detectTelegramConfigFromMainSource(snap.val());
+                        if (detected.botToken || detected.chatId) {
+                            if (detected.botToken) mainSourceTelegramConfig.botToken = detected.botToken;
+                            if (detected.chatId) mainSourceTelegramConfig.chatId = detected.chatId;
+                            if (mainSourceTelegramConfig.botToken && mainSourceTelegramConfig.chatId) break;
+                        }
+                    }
+                } catch (e) {}
             }
-        }
 
-        function fallbackExecCopy(textToCopy, successTitle, successBody) {
-            try {
-                const ta = document.createElement('textarea');
-                ta.value = textToCopy;
-                ta.style.position = 'fixed';
-                ta.style.left = '-9999px';
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-                showAlert(successTitle, successBody, "✅");
-            } catch (e) {
-                showAlert("रिपोर्ट तैयार है 📋", `<pre class="text-left bg-slate-950 p-3 rounded-xl text-[11px] whitespace-pre-wrap select-all">${escapeHtml(textToCopy)}</pre>`, "📋");
+            window.renderAllViews();
+            if (showFeedback) {
+                if (mainSourceTelegramConfig.botToken && mainSourceTelegramConfig.chatId) {
+                    showAlert("Main Source से Telegram Config मिल गया! ✅", `Bot Token और Chat ID (<code>${escapeHtml(mainSourceTelegramConfig.chatId)}</code>) मुख्य डेटाबेस से सफलतापूर्वक Fetch हो गया है।`, "✅");
+                } else {
+                    showAlert("Main Source में नहीं मिला ℹ️", "मुख्य Firebase नोड्स में कोई सेव किया हुआ Bot Token / Chat ID नहीं मिला—कृपया नीचे बॉक्स में एक बार डालकर <b>Save Bot Config</b> दबा दें।", "ℹ️");
+                }
             }
-        }
-
-        // Helper: Extract Telegram Bot Token & Chat ID if present in Main DApp Source (Read-Only)
-        function detectTelegramConfigFromMainSource(rawObj) {
-            if (!rawObj || typeof rawObj !== 'object') return { botToken: "", chatId: "" };
-            const cfg = rawObj.config || rawObj.settings || rawObj.telegram || {};
-            const botToken = String(
-                rawObj.telegramBotToken || rawObj.botToken || cfg.telegramBotToken || cfg.botToken || cfg.token || ""
-            ).trim();
-            const chatId = String(
-                rawObj.telegramChatId || rawObj.chatId || rawObj.groupChatId || cfg.telegramChatId || cfg.chatId || cfg.groupId || ""
-            ).trim();
-            return { botToken, chatId };
-        }
+            return mainSourceTelegramConfig;
+        };
 
         // 1. Read-Only Live Sync from Main TGIP DApp State (Never writes to infinity_pool_v1/state)
         onValue(ref(db, MAIN_STATE_NODE), (snapshot) => {
@@ -860,7 +858,12 @@
                 mainWithdrawalRecords = Array.isArray(raw.withdrawalRecords || raw.payoutHistory)
                     ? (raw.withdrawalRecords || raw.payoutHistory)
                     : Object.values(raw.withdrawalRecords || raw.payoutHistory || {});
-                mainSourceTelegramConfig = detectTelegramConfigFromMainSource(raw);
+                const detected = detectTelegramConfigFromMainSource(raw);
+                if (detected.botToken) mainSourceTelegramConfig.botToken = detected.botToken;
+                if (detected.chatId) mainSourceTelegramConfig.chatId = detected.chatId;
+                if (!mainSourceTelegramConfig.botToken || !mainSourceTelegramConfig.chatId) {
+                    window.fetchTelegramConfigFromMainSource(false);
+                }
 
                 rebuildFastSearchAndTreeIndexes();
                 const statusEl = document.getElementById('uiDbStatus');
@@ -1724,11 +1727,13 @@
 
         function getEffectiveTelegramCredentials() {
             const localCfg = isolatedLeaderState.telegramConfig || {};
-            const botToken = String(localCfg.botToken || mainSourceTelegramConfig.botToken || "").trim();
-            const chatId = String(localCfg.chatId || mainSourceTelegramConfig.chatId || "").trim();
-            const sourceLabel = localCfg.botToken
+            const inpToken = (document.getElementById('inpTgBotToken')?.value || '').trim();
+            const inpChat = (document.getElementById('inpTgChatId')?.value || '').trim();
+            const botToken = String(inpToken || localCfg.botToken || mainSourceTelegramConfig.botToken || "").trim();
+            const chatId = String(inpChat || localCfg.chatId || mainSourceTelegramConfig.chatId || "").trim();
+            const sourceLabel = (inpToken || localCfg.botToken)
                 ? "Isolated Admin Config ✓"
-                : (mainSourceTelegramConfig.botToken ? "Main DApp Source Auto-Read ✓" : "Bot Token Not Set");
+                : (mainSourceTelegramConfig.botToken ? "Main Source Auto-Fetched ✓" : "Bot Token Not Set");
             return { botToken, chatId, sourceLabel };
         }
 
@@ -1751,13 +1756,13 @@
                 window.renderAllViews();
                 showAlert("Telegram Bot सेटिंग सेव ✅", "Direct Telegram Group Auto-Poster सेटिंग सुरक्षित रूप से सेव हो गई है।", "✅");
             } catch (e) {
-                showAlert("सेव एरर ⚠️", escapeHtml(e.message || "सेटिंग सेव नहीं हो सकी।"), "⚠️");
-            }
-        };
-
-        // Direct Telegram Bot API Sender (Falls back cleanly to t.me/share if Bot Token/Chat ID is empty)
+        // Direct Telegram Bot API Sender (Auto-fetches latest credentials from Main Source before sending)
         async function sendDirectTelegramBotMessage(messageText, openShareFallbackOnMissing = true) {
-            const { botToken, chatId } = getEffectiveTelegramCredentials();
+            let { botToken, chatId } = getEffectiveTelegramCredentials();
+            if (!botToken || !chatId) {
+                await window.fetchTelegramConfigFromMainSource(false);
+                ({ botToken, chatId } = getEffectiveTelegramCredentials());
+            }
             if (!botToken || !chatId) {
                 if (openShareFallbackOnMissing) {
                     const tgUrl = `https://t.me/share/url?url=${encodeURIComponent('https://tgip.live')}&text=${encodeURIComponent(messageText)}`;
