@@ -139,7 +139,7 @@
                     <span id="headerTotalTxCount" class="font-extrabold text-cyan-300">0</span>
                 </div>
 
-                <!-- Additive Tool 1: Live Admin Gas & Token Balance Strip -->
+                <!-- Live Admin Gas & Token Balance Strip -->
                 <div id="adminLiveBalanceStrip" class="glass-subtle px-3 py-2 rounded-xl text-xs flex flex-wrap items-center gap-2 font-mono-code">
                     <span class="text-amber-300 font-bold" title="BNB Gas Balance"><i class="fa-solid fa-gas-pump mr-1"></i><span id="adminBnbBalanceVal">—</span> BNB</span>
                     <span class="text-slate-600">|</span>
@@ -153,7 +153,7 @@
                     <span id="connectedAdminShort" class="font-mono-code font-bold text-amber-300">Connected</span>
                 </div>
 
-                <!-- Additive Tool 6: Full JSON Backup & Restore -->
+                <!-- Full JSON Backup & Restore -->
                 <button onclick="downloadFullAdminBackupJson()" title="Download Full JSON Backup" class="px-2.5 py-2 rounded-xl glass-subtle hover:bg-slate-800 text-emerald-300 text-xs font-bold flex items-center gap-1 cursor-pointer">
                     <i class="fa-solid fa-download"></i>
                     <span class="hidden sm:inline">Backup</span>
@@ -194,7 +194,7 @@
                 <div class="glass-card rounded-2xl p-4">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Selected Promoters</div>
                     <div id="kpiSelectedCount" class="text-2xl sm:text-3xl font-black text-white mt-1">0</div>
-                    <div class="text-[11px] text-slate-400 mt-1">Step 1 Assigned Leaders</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Immediate Isolated Breakaway</div>
                 </div>
                 <div class="glass-card rounded-2xl p-4">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Qualified (10% Active)</div>
@@ -219,9 +219,9 @@
                     <div>
                         <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
                             <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 text-xs flex items-center justify-center font-black">1</span>
-                            Assign New Promoter (Step 1 Selection + Qualification Preview)
+                            Assign New Promoter (Immediate Breakaway + Dedicated Promoter Ledger)
                         </h2>
-                        <p class="text-xs text-slate-400">Search any TGIP Protocol member by name, mobile, or wallet to inspect full Self ID, Directs, Team Volume &amp; Upline Breakaway status before assigning.</p>
+                        <p class="text-xs text-slate-400">Search any TGIP Protocol member by name, mobile, or wallet. Selecting a promoter immediately opens their own dedicated ledger and cuts off their Self + Downline volume from their senior upline.</p>
                     </div>
                 </div>
 
@@ -243,15 +243,46 @@
                 <div id="promoterSearchResults" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
             </div>
 
+            <!-- Dedicated Active Promoter Ledger Strip (Opens Immediately When Selected or Clicked) -->
+            <div id="activePromoterLedgerCard" class="hidden glass-card rounded-2xl p-4 sm:p-5 border border-amber-400/50 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-800">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black uppercase tracking-wider">
+                            <i class="fa-solid fa-book-open mr-1"></i> Dedicated Promoter Ledger
+                        </span>
+                        <div>
+                            <h3 id="ledgerCardTitle" class="text-base sm:text-lg font-black text-white">Promoter Name</h3>
+                            <p id="ledgerCardSubtitle" class="text-[11px] text-slate-400 font-mono-code">Wallet • Mobile • Senior Breakaway Status</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="ledgerCardShareWaBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-brands fa-whatsapp"></i>
+                            <span>Share Ledger</span>
+                        </button>
+                        <button id="ledgerCardViewTreeBtn" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-sitemap"></i>
+                            <span>Full Depth Tree</span>
+                        </button>
+                        <button onclick="closePromoterLedgerCard()" title="Close Ledger View" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="ledgerCardMetricsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs"></div>
+                <div id="ledgerCardBreakawayNotice" class="text-xs"></div>
+            </div>
+
             <!-- Step 2: Qualified & Selected Promoters Management Table -->
             <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                     <div>
                         <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
                             <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs flex items-center justify-center font-black">2</span>
-                            Selected &amp; Qualified Promoters (10% Breakaway Engine)
+                            Selected &amp; Qualified Promoters (Full-Depth Breakaway Engine)
                         </h2>
-                        <p class="text-xs text-slate-400">Qualification: $100 Self ID + $1,000 Direct &amp; Team Business. Sub-promoter legs automatically break away.</p>
+                        <p class="text-xs text-slate-400">Full depth (L1, L2, L3...) counts toward each promoter until a sub-promoter leg breaks out. Selected promoters never add volume to their senior upline.</p>
                     </div>
 
                     <!-- Filter Tabs & CSV Export -->
@@ -274,7 +305,7 @@
                             <tr class="border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                                 <th class="py-3 px-3">City / Promoter &amp; Mobile</th>
                                 <th class="py-3 px-3">Qualification Progress ($100 Self + $1000 Team)</th>
-                                <th class="py-3 px-3">Breakaway &amp; Net Team Biz</th>
+                                <th class="py-3 px-3">Breakout Cut-Off &amp; Net Full-Depth Biz</th>
                                 <th class="py-3 px-3">10% Commission</th>
                                 <th class="py-3 px-3 text-right">Actions &amp; Payout</th>
                             </tr>
@@ -343,7 +374,7 @@
                             <span id="rewardsPlanStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                                 ● PLAN ACTIVE
                             </span>
-                            <!-- Additive Tool 4: Live Countdown Pill -->
+                            <!-- Live Countdown Pill -->
                             <span id="roundLiveCountdownBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-code font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30">
                                 <i class="fa-solid fa-hourglass-half mr-1"></i>Calculating...
                             </span>
@@ -370,7 +401,7 @@
                     </div>
                 </div>
 
-                <!-- Additive Tool 4: Custom Round Start & End Date-Time Picker -->
+                <!-- Custom Round Start & End Date-Time Picker -->
                 <div class="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
                     <div>
                         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Custom Round Start (Date &amp; Time)</label>
@@ -417,7 +448,7 @@
                     </button>
                 </div>
 
-                <!-- Additive Tool 5: Quick Telegram Custom Broadcast Box -->
+                <!-- Quick Telegram Custom Broadcast Box -->
                 <div class="pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row gap-2">
                     <input id="customTelegramBroadcastInput" type="text" placeholder="Type any custom announcement (Hindi / English) to broadcast directly to Telegram group..." class="flex-1 bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 outline-none">
                     <button onclick="sendCustomTelegramBroadcast()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm shrink-0 flex items-center justify-center gap-1.5 cursor-pointer">
@@ -608,13 +639,13 @@
         </div>
     </div>
 
-    <!-- Additive Tool 2: Promoter Downline & Breakaway Inspector Modal -->
+    <!-- Promoter Downline & Full-Depth Breakaway Inspector Modal -->
     <div id="promoterTeamModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
         <div class="glass-card max-w-2xl w-full rounded-2xl p-5 border border-cyan-500/40 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between pb-3 border-b border-slate-800">
                 <div>
                     <h3 id="promoterTeamModalTitle" class="text-base font-extrabold text-white">Promoter Team &amp; Breakaway Tree</h3>
-                    <p id="promoterTeamModalSub" class="text-xs text-slate-400">Direct L1 &amp; Team Volume Breakdown</p>
+                    <p id="promoterTeamModalSub" class="text-xs text-slate-400">Direct L1 &amp; Full-Depth Team Volume Breakdown</p>
                 </div>
                 <button onclick="closePromoterTeamModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
@@ -624,7 +655,7 @@
         </div>
     </div>
 
-    <!-- Additive Tool 3: Score Breakdown & Admin Manual Bonus/Penalty Modal -->
+    <!-- Score Breakdown & Admin Manual Bonus/Penalty Modal -->
     <div id="scoreAuditModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
         <div class="glass-card max-w-md w-full rounded-2xl p-5 border border-amber-500/40">
             <div class="flex items-center justify-between mb-2">
@@ -758,6 +789,7 @@
         let activeModalLeaderWallet = "";
         let pendingDeleteLeaderWallet = "";
         let activeScoreAuditWallet = "";
+        let activePromoterLedgerWallet = "";
         let promoterListFilter = "ALL";
         let firebaseListenersStarted = false;
 
@@ -954,7 +986,7 @@
             }
         };
 
-        // Additive Tool 1: Fetch live BNB Gas, BEP-20 USDT & TempleDA balances for Master Admin
+        // Fetch live BNB Gas, BEP-20 USDT & TempleDA balances for Master Admin
         async function refreshAdminWalletBalances(walletAddr) {
             const addr = walletAddr || connectedAdminAddress || MASTER_ADMIN_WALLET;
             let provider = null;
@@ -1157,7 +1189,7 @@
             showToast("Live Realtime Database synced.");
         };
 
-        // Additive Tool 6: Full JSON Backup & Restore
+        // Full JSON Backup & Restore
         window.downloadFullAdminBackupJson = function() {
             const payload = {
                 exportedAt: new Date().toISOString(),
@@ -1222,7 +1254,7 @@
         };
 
         // =========================================================================
-        // 7. PROMOTERS 10% BREAKAWAY & USDT PAYOUT ENGINE
+        // 7. PROMOTERS 10% FULL-DEPTH BREAKAWAY & DEDICATED LEDGER ENGINE
         // =========================================================================
         function buildReferralChildrenMap() {
             const map = {};
@@ -1251,52 +1283,91 @@
             return Math.max(txSum, profileVal);
         }
 
+        // Computes raw subtree volume (Self + Full Depth) for any wallet
+        function getSubtreeTotalVolume(rootWallet, childrenMap) {
+            const w = rootWallet.toLowerCase();
+            let sum = getUserSelfInvestmentUsd(w);
+            const visited = new Set([w]);
+            const queue = [...(childrenMap[w] || [])];
+            while (queue.length > 0) {
+                const curr = (queue.shift() || "").toLowerCase();
+                if (!curr || visited.has(curr)) continue;
+                visited.add(curr);
+                sum += getUserSelfInvestmentUsd(curr);
+                (childrenMap[curr] || []).forEach(k => { if (!visited.has(k)) queue.push(k); });
+            }
+            return sum;
+        }
+
+        // Immediate Breakout Set: Every selected promoter immediately breaks away from their senior upline
+        function getImmediateBreakawayPromoterSet(excludeWallet = "") {
+            const ex = (excludeWallet || "").toLowerCase();
+            const set = new Set();
+            Object.keys(isolatedLeaderState.selectedLeaders || {}).forEach(w => {
+                const wl = w.toLowerCase();
+                if (wl !== ex) set.add(wl);
+            });
+            return set;
+        }
+
         function getDownlineTeamMetrics(rootWallet, childrenMap, excludeSubtreesSet = new Set()) {
+            const rootLower = rootWallet.toLowerCase();
             let totalTeamBiz = 0;
             let directL1Biz = 0;
             let teamL2PlusBiz = 0;
+            let maxDepthReached = 0;
             let activeDirectCount = 0;
             let activeDirect100Count = 0;
+            let breakawayCutOffVolume = 0;
             const breakawayLeaders = [];
             const directMembersList = [];
-            const visited = new Set([rootWallet]);
+            const visited = new Set([rootLower]);
 
-            const directKids = childrenMap[rootWallet] || [];
+            const directKids = childrenMap[rootLower] || [];
             directKids.forEach(dw => {
-                const dSelf = getUserSelfInvestmentUsd(dw);
-                const dUser = globalUsersMap[dw] || {};
+                const dwLower = dw.toLowerCase();
+                const dSelf = getUserSelfInvestmentUsd(dwLower);
+                const dUser = globalUsersMap[dwLower] || {};
+                const isCutOff = excludeSubtreesSet.has(dwLower);
+                const legFullVol = getSubtreeTotalVolume(dwLower, childrenMap);
                 directMembersList.push({
-                    wallet: dw,
-                    name: dUser.name || dUser.username || shortAddr(dw),
+                    wallet: dwLower,
+                    name: dUser.name || dUser.username || shortAddr(dwLower),
                     mobile: dUser.mobile || dUser.phone || "—",
                     selfUsd: dSelf,
-                    isBreakaway: excludeSubtreesSet.has(dw)
+                    legFullVol,
+                    isBreakaway: isCutOff
                 });
-                if (dSelf > 0) {
+                if (!isCutOff && dSelf > 0) {
                     activeDirectCount++;
                     if (dSelf >= 100) activeDirect100Count++;
                 }
             });
 
-            const queue = directKids.map(w => ({ wallet: w, depth: 1 }));
+            const queue = directKids.map(w => ({ wallet: w.toLowerCase(), depth: 1 }));
 
             while (queue.length > 0) {
                 const { wallet: curr, depth } = queue.shift();
                 if (!curr || visited.has(curr)) continue;
                 visited.add(curr);
 
-                // Breakaway cut-off: if this downline member is an independent qualified promoter, skip their leg
+                // Immediate Breakout / Breakaway cut-off: selected sub-promoter + entire downline excluded from senior
                 if (excludeSubtreesSet.has(curr)) {
                     const subMeta = isolatedLeaderState.selectedLeaders[curr] || {};
                     const subUser = globalUsersMap[curr] || {};
+                    const cutVol = getSubtreeTotalVolume(curr, childrenMap);
+                    breakawayCutOffVolume += cutVol;
                     breakawayLeaders.push({
                         wallet: curr,
                         name: subMeta.name || subUser.name || shortAddr(curr),
-                        city: subMeta.city || "TGIP"
+                        city: subMeta.city || "TGIP",
+                        depth,
+                        cutOffVolume: cutVol
                     });
                     continue;
                 }
 
+                if (depth > maxDepthReached) maxDepthReached = depth;
                 const selfUsd = getUserSelfInvestmentUsd(curr);
                 totalTeamBiz += selfUsd;
                 if (depth === 1) {
@@ -1306,16 +1377,21 @@
                 }
 
                 const kids = childrenMap[curr] || [];
-                kids.forEach(k => { if (!visited.has(k)) queue.push({ wallet: k, depth: depth + 1 }); });
+                kids.forEach(k => {
+                    const kl = k.toLowerCase();
+                    if (!visited.has(kl)) queue.push({ wallet: kl, depth: depth + 1 });
+                });
             }
             const postQualTeamBiz = Math.max(0, totalTeamBiz - TEAM_BIZ_TARGET_USD);
             return {
                 totalTeamBiz,
                 directL1Biz,
                 teamL2PlusBiz,
+                maxDepthReached,
                 postQualTeamBiz,
                 activeDirectCount,
                 activeDirect100Count,
+                breakawayCutOffVolume,
                 breakawayLeaders,
                 directMembersList
             };
@@ -1352,27 +1428,23 @@
             const u = globalUsersMap[w] || { wallet: w, name: meta.name || "External Wallet", mobile: meta.phone || "—" };
             const childrenMap = buildReferralChildrenMap();
 
-            const qualifiedSet = new Set();
-            Object.keys(isolatedLeaderState.selectedLeaders).forEach(otherW => {
-                if (otherW === w) return;
-                const sUsd = getUserSelfInvestmentUsd(otherW);
-                const tMetrics = getDownlineTeamMetrics(otherW, childrenMap, new Set());
-                if (sUsd >= SELF_ID_TARGET_USD && tMetrics.totalTeamBiz >= TEAM_BIZ_TARGET_USD) {
-                    qualifiedSet.add(otherW);
-                }
-            });
+            // Immediate Breakaway: all other selected promoters and their legs break out from w
+            const breakawaySet = getImmediateBreakawayPromoterSet(w);
 
             const selfUsd = getUserSelfInvestmentUsd(w);
             const {
                 totalTeamBiz,
                 directL1Biz,
                 teamL2PlusBiz,
+                maxDepthReached,
                 postQualTeamBiz,
                 activeDirectCount,
                 activeDirect100Count,
+                breakawayCutOffVolume,
                 breakawayLeaders,
                 directMembersList
-            } = getDownlineTeamMetrics(w, childrenMap, qualifiedSet);
+            } = getDownlineTeamMetrics(w, childrenMap, breakawaySet);
+            const uplinePromoter = findNearestApprovedUpline(w);
             const isQualified = (selfUsd >= SELF_ID_TARGET_USD && totalTeamBiz >= TEAM_BIZ_TARGET_USD);
             const isPaused = Boolean(meta.isPaused);
 
@@ -1397,11 +1469,14 @@
                 totalTeamBiz,
                 directL1Biz,
                 teamL2PlusBiz,
+                maxDepthReached,
                 postQualTeamBiz,
                 activeDirectCount,
                 activeDirect100Count,
+                breakawayCutOffVolume,
                 breakawayLeaders,
                 directMembersList,
+                uplinePromoter,
                 isQualified,
                 isPaused,
                 grossEarnedUsdt,
@@ -1410,13 +1485,95 @@
             };
         }
 
-        // Additive Tool 2: Promoter Team & Breakaway Modal
+        // Dedicated Promoter Ledger Card (Opens immediately when selected or inspected)
+        window.openPromoterLedgerCard = function(wallet) {
+            const w = (wallet || "").toLowerCase();
+            activePromoterLedgerWallet = w;
+            renderActivePromoterLedgerCard();
+            const card = document.getElementById("activePromoterLedgerCard");
+            if (card && !card.classList.contains("hidden")) {
+                card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+        };
+
+        window.closePromoterLedgerCard = function() {
+            activePromoterLedgerWallet = "";
+            const card = document.getElementById("activePromoterLedgerCard");
+            if (card) card.classList.add("hidden");
+        };
+
+        function renderActivePromoterLedgerCard() {
+            const card = document.getElementById("activePromoterLedgerCard");
+            if (!card) return;
+            if (!activePromoterLedgerWallet || !isolatedLeaderState.selectedLeaders[activePromoterLedgerWallet]) {
+                card.classList.add("hidden");
+                return;
+            }
+            const m = computeLeaderMetrics(activePromoterLedgerWallet);
+            if (!m) {
+                card.classList.add("hidden");
+                return;
+            }
+            card.classList.remove("hidden");
+
+            document.getElementById("ledgerCardTitle").innerText = `${m.name} (${m.city}) — Isolated Promoter Ledger`;
+            document.getElementById("ledgerCardSubtitle").innerText =
+                `Wallet: ${shortAddr(m.wallet)} • Mobile: ${m.mobile} • Depth Scanned: L1 to L${Math.max(1, m.maxDepthReached)} • ${m.isQualified ? "QUALIFIED (10% ACTIVE)" : "STEP 1 IN PROGRESS"}`;
+
+            document.getElementById("ledgerCardShareWaBtn").onclick = () => sharePromoterWhatsApp(m.wallet);
+            document.getElementById("ledgerCardViewTreeBtn").onclick = () => openPromoterTeamModal(m.wallet);
+
+            document.getElementById("ledgerCardMetricsGrid").innerHTML = `
+                <div class="glass-subtle rounded-xl p-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Self ID ($100)</div>
+                    <div class="text-sm font-black ${m.selfUsd >= SELF_ID_TARGET_USD ? "text-emerald-400" : "text-amber-300"} mt-0.5">${formatUsd(m.selfUsd)}</div>
+                </div>
+                <div class="glass-subtle rounded-xl p-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Direct L1 Biz</div>
+                    <div class="text-sm font-black text-sky-300 mt-0.5">${formatUsd(m.directL1Biz)}</div>
+                </div>
+                <div class="glass-subtle rounded-xl p-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Full Depth (L2+)</div>
+                    <div class="text-sm font-black text-indigo-300 mt-0.5">${formatUsd(m.teamL2PlusBiz)}</div>
+                </div>
+                <div class="glass-subtle rounded-xl p-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Total Net Team</div>
+                    <div class="text-sm font-black text-white mt-0.5">${formatUsd(m.totalTeamBiz)}</div>
+                </div>
+                <div class="glass-subtle rounded-xl p-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">10% Eligible Vol</div>
+                    <div class="text-sm font-black text-cyan-300 mt-0.5">${formatUsd(m.postQualTeamBiz)}</div>
+                </div>
+                <div class="glass-subtle rounded-xl p-3 border border-amber-500/30">
+                    <div class="text-[10px] font-bold uppercase text-amber-300">Net Due / Paid</div>
+                    <div class="text-sm font-black text-amber-400 mt-0.5">${formatUsd(m.netDueUsdt)} <span class="text-[10px] text-emerald-400 font-bold">/ ${formatUsd(m.paidUsdt)}</span></div>
+                </div>
+            `;
+
+            const uplineNotice = m.uplinePromoter
+                ? `<div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+                     <i class="fa-solid fa-scissors mr-1.5"></i><strong>Breakaway Active:</strong> This promoter's Self ID (${formatUsd(m.selfUsd)}) and Full-Depth Team (${formatUsd(m.totalTeamBiz)}) are <strong>excluded</strong> from senior upline <strong>${m.uplinePromoter.name} (${m.uplinePromoter.city})</strong>.
+                   </div>`
+                : `<div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300">
+                     <i class="fa-solid fa-crown text-amber-400 mr-1.5"></i><strong>Top-Line Independent Promoter:</strong> No senior promoter above this wallet. ${m.breakawayLeaders.length > 0 ? `${m.breakawayLeaders.length} sub-promoter leg(s) (${formatUsd(m.breakawayCutOffVolume)}) have broken out below.` : "All full-depth downline business flows into this ledger."}
+                   </div>`;
+            document.getElementById("ledgerCardBreakawayNotice").innerHTML = uplineNotice;
+        }
+
+        // Promoter Team & Full-Depth Breakaway Modal
         window.openPromoterTeamModal = function(wallet) {
             const m = computeLeaderMetrics(wallet);
             if (!m) return;
-            document.getElementById("promoterTeamModalTitle").innerText = `${m.name} (${m.city}) — Team & Breakaway Tree`;
+            document.getElementById("promoterTeamModalTitle").innerText = `${m.name} (${m.city}) — Full-Depth Team & Breakout Tree`;
             document.getElementById("promoterTeamModalSub").innerText =
-                `Self: ${formatUsd(m.selfUsd)} | Direct L1: ${formatUsd(m.directL1Biz)} | Team L2+: ${formatUsd(m.teamL2PlusBiz)} | Net Eligible: ${formatUsd(m.postQualTeamBiz)}`;
+                `Self: ${formatUsd(m.selfUsd)} | Direct L1: ${formatUsd(m.directL1Biz)} | Depth L2–L${Math.max(2, m.maxDepthReached)}: ${formatUsd(m.teamL2PlusBiz)} | Net Eligible: ${formatUsd(m.postQualTeamBiz)}`;
+
+            const breakawaySummaryHtml = m.breakawayLeaders.length > 0
+                ? `<div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-200 mb-3">
+                     <div class="font-extrabold mb-1"><i class="fa-solid fa-scissors mr-1"></i>Breakout Legs Excluded (${formatUsd(m.breakawayCutOffVolume)} Cut Off):</div>
+                     ${m.breakawayLeaders.map(b => `<div>• <strong>${b.name}</strong> (${b.city}) at Level ${b.depth} — Excluded Leg Vol: <strong>${formatUsd(b.cutOffVolume)}</strong></div>`).join("")}
+                   </div>`
+                : "";
 
             const directsHtml = m.directMembersList.length === 0
                 ? `<div class="text-slate-500 py-3">No direct (L1) referrals found under this wallet.</div>`
@@ -1424,19 +1581,20 @@
                     <div class="glass-subtle rounded-xl p-2.5 flex items-center justify-between gap-2">
                         <div>
                             <div class="font-bold text-white">${d.name} <span class="text-slate-400 font-mono-code text-[10px]">(${shortAddr(d.wallet)})</span></div>
-                            <div class="text-[10px] text-emerald-400">${d.mobile}</div>
+                            <div class="text-[10px] text-emerald-400">${d.mobile} • Full Leg Vol: ${formatUsd(d.legFullVol)}</div>
                         </div>
                         <div class="text-right">
-                            <div class="font-extrabold text-cyan-300">${formatUsd(d.selfUsd)}</div>
+                            <div class="font-extrabold text-cyan-300">Self: ${formatUsd(d.selfUsd)}</div>
                             ${d.isBreakaway
-                                ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">Breakaway Leg</span>`
-                                : `<span class="text-[10px] text-slate-400">Active Line</span>`}
+                                ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">Breakout Leg (Excluded)</span>`
+                                : `<span class="text-[10px] text-emerald-400">Active Full-Depth Line</span>`}
                         </div>
                     </div>
                 `).join("");
 
             document.getElementById("promoterTeamModalBody").innerHTML = `
-                <div class="text-[11px] font-bold uppercase text-amber-300 mb-1">Direct (Level 1) Members (${m.directMembersList.length})</div>
+                ${breakawaySummaryHtml}
+                <div class="text-[11px] font-bold uppercase text-amber-300 mb-1">Direct (Level 1) Legs (${m.directMembersList.length})</div>
                 <div class="space-y-2">${directsHtml}</div>
             `;
             document.getElementById("promoterTeamModal").classList.remove("hidden");
@@ -1457,6 +1615,7 @@
             }
 
             const childrenMap = buildReferralChildrenMap();
+            const breakawaySet = getImmediateBreakawayPromoterSet();
             const matches = Object.values(globalUsersMap).filter(u => {
                 const name = String(u.name || u.username || "").toLowerCase();
                 const mob  = String(u.mobile || u.phone || "").toLowerCase();
@@ -1472,7 +1631,7 @@
             container.innerHTML = matches.map(u => {
                 const alreadyAdded = Boolean(isolatedLeaderState.selectedLeaders[u.wallet]);
                 const selfUsd = getUserSelfInvestmentUsd(u.wallet);
-                const teamMetrics = getDownlineTeamMetrics(u.wallet, childrenMap, new Set());
+                const teamMetrics = getDownlineTeamMetrics(u.wallet, childrenMap, breakawaySet);
                 const upline = findNearestApprovedUpline(u.wallet);
                 const isSelfReady = selfUsd >= SELF_ID_TARGET_USD;
                 const isTeamReady = teamMetrics.totalTeamBiz >= TEAM_BIZ_TARGET_USD;
@@ -1501,22 +1660,22 @@
                                     <strong class="text-emerald-300">${formatUsd(teamMetrics.directL1Biz)}</strong>
                                 </div>
                                 <div>
-                                    <span class="text-slate-400 block">Total Team</span>
+                                    <span class="text-slate-400 block">Full Depth</span>
                                     <strong class="${isTeamReady ? "text-emerald-300" : "text-amber-300"}">${formatUsd(teamMetrics.totalTeamBiz)}</strong>
                                 </div>
                             </div>
 
                             ${upline
                                 ? `<div class="mt-2 text-[10px] px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300">
-                                     <i class="fa-solid fa-scissors mr-1"></i> Upline: <strong>${upline.name} (${upline.city})</strong> — Breakaway applies
+                                     <i class="fa-solid fa-scissors mr-1"></i> Senior: <strong>${upline.name} (${upline.city})</strong> — Selecting cuts off from senior
                                    </div>`
                                 : `<div class="mt-2 text-[10px] px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">
-                                     <i class="fa-solid fa-check-circle mr-1"></i> Independent Line (No Upline Promoter)
+                                     <i class="fa-solid fa-check-circle mr-1"></i> Independent Line (No Senior Promoter)
                                    </div>`}
                         </div>
 
                         <button onclick="assignPromoter('${u.wallet}')" ${alreadyAdded ? "disabled" : ""} class="w-full py-2 px-3 rounded-xl text-xs font-extrabold cursor-pointer ${alreadyAdded ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-amber-400 hover:bg-amber-300 text-slate-950"}">
-                            ${alreadyAdded ? "Already Assigned ✓" : "+ Assign to Step 1"}
+                            ${alreadyAdded ? "Already Assigned ✓" : "+ Assign & Open Ledger"}
                         </button>
                     </div>
                 `;
@@ -1525,7 +1684,10 @@
 
         window.assignPromoter = async function(wallet) {
             const w = wallet.toLowerCase();
-            if (isolatedLeaderState.selectedLeaders[w]) return;
+            if (isolatedLeaderState.selectedLeaders[w]) {
+                openPromoterLedgerCard(w);
+                return;
+            }
             const u = globalUsersMap[w] || {};
             const cityVal = (document.getElementById("manualCityInput")?.value || "").trim() || "TGIP";
             isolatedLeaderState.selectedLeaders[w] = {
@@ -1536,10 +1698,12 @@
                 isPaused: false,
                 manualPaidUsdt: 0
             };
+            activePromoterLedgerWallet = w;
             await saveIsolatedLedger();
             renderSearchResults();
             renderPromotersDashboard();
-            showToast(`Promoter ${shortAddr(w)} (${cityVal}) added to isolated tracker.`);
+            openPromoterLedgerCard(w);
+            showToast(`Promoter ${u.name || shortAddr(w)} assigned! Dedicated ledger opened & senior upline volume separated.`);
         };
 
         window.addManualPromoterWallet = async function() {
@@ -1578,6 +1742,9 @@
 
         window.confirmRemovePromoter = async function() {
             if (!pendingDeleteLeaderWallet) return;
+            if (activePromoterLedgerWallet === pendingDeleteLeaderWallet) {
+                closePromoterLedgerCard();
+            }
             delete isolatedLeaderState.selectedLeaders[pendingDeleteLeaderWallet];
             closeRemovePromoterModal();
             await saveIsolatedLedger();
@@ -1672,12 +1839,12 @@
             const m = computeLeaderMetrics(wallet);
             if (!m) return;
             const msg =
-                `👑 *TGIP PROMOTER PERFORMANCE REPORT*\n` +
+                `👑 *TGIP PROMOTER PERFORMANCE LEDGER*\n` +
                 `━━━━━━━━━━━━━━━━━━\n` +
-                `👤 Promoter: *${m.name}*\n` +
+                `👤 Promoter: *${m.name}* (${m.city})\n` +
                 `💼 Wallet: ${shortAddr(m.wallet)}\n` +
                 `✅ Status: *${m.isQualified ? "QUALIFIED (10% ACTIVE)" : "IN PROGRESS"}*\n` +
-                `💰 Self ID: *${formatUsd(m.selfUsd)}* | Team Biz: *${formatUsd(m.totalTeamBiz)}*\n` +
+                `💰 Self ID: *${formatUsd(m.selfUsd)}* | Full-Depth Team Biz: *${formatUsd(m.totalTeamBiz)}*\n` +
                 `📈 Post-Qual Net Team Biz: *${formatUsd(m.postQualTeamBiz)}*\n` +
                 `💵 10% Due USDT: *${formatUsd(m.netDueUsdt)}* | Paid: *${formatUsd(m.paidUsdt)}*`;
             window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
@@ -1716,7 +1883,7 @@
 
         window.exportPromotersCsv = function() {
             const wallets = Object.keys(isolatedLeaderState.selectedLeaders || {});
-            const headers = ["Name", "Mobile", "Wallet", "Status", "Self_USD", "Total_Team_USD", "Post_Qual_Net_Team_USD", "Net_Due_USDT", "Paid_USDT"];
+            const headers = ["Name", "Mobile", "Wallet", "Status", "Self_USD", "Total_Team_USD", "Breakout_CutOff_USD", "Post_Qual_Net_Team_USD", "Net_Due_USDT", "Paid_USDT"];
             const dataRows = wallets.map(w => {
                 const m = computeLeaderMetrics(w);
                 if (!m) return null;
@@ -1727,6 +1894,7 @@
                     m.isQualified ? (m.isPaused ? "QUALIFIED_PAUSED" : "QUALIFIED") : "IN_PROGRESS",
                     m.selfUsd.toFixed(2),
                     m.totalTeamBiz.toFixed(2),
+                    m.breakawayCutOffVolume.toFixed(2),
                     m.postQualTeamBiz.toFixed(2),
                     m.netDueUsdt.toFixed(2),
                     m.paidUsdt.toFixed(2)
@@ -1775,16 +1943,18 @@
 
                 const selfPct = Math.min(100, Math.round((m.selfUsd / SELF_ID_TARGET_USD) * 100));
                 const teamPct = Math.min(100, Math.round((m.totalTeamBiz / TEAM_BIZ_TARGET_USD) * 100));
+                const isSelectedCard = activePromoterLedgerWallet === m.wallet;
 
                 return `
-                    <tr class="hover:bg-slate-900/50 transition-colors">
+                    <tr class="hover:bg-slate-900/50 transition-colors ${isSelectedCard ? "bg-amber-500/5" : ""}">
                         <td class="py-3.5 px-3 align-top">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-extrabold">${m.city}</span>
-                                <button onclick="openPromoterTeamModal('${m.wallet}')" class="font-extrabold text-white hover:text-cyan-300 underline decoration-slate-600 cursor-pointer text-left">${m.name}</button>
+                                <button onclick="openPromoterLedgerCard('${m.wallet}')" class="font-extrabold text-white hover:text-amber-300 underline decoration-slate-600 cursor-pointer text-left">${m.name}</button>
                             </div>
                             <div class="text-[11px] text-emerald-400 font-mono-code mt-0.5"><i class="fa-solid fa-phone mr-1"></i>${m.mobile}</div>
                             <div class="text-[10px] text-slate-400 font-mono-code">${shortAddr(m.wallet)}</div>
+                            ${m.uplinePromoter ? `<div class="text-[10px] text-amber-300/90 mt-0.5"><i class="fa-solid fa-scissors mr-1"></i>Separated from ${m.uplinePromoter.name}</div>` : ""}
                             ${m.addedAt ? `<div class="text-[10px] text-slate-500 mt-0.5">Added: ${formatDateTime(m.addedAt)}</div>` : ""}
                         </td>
                         <td class="py-3.5 px-3 align-top min-w-[210px]">
@@ -1807,16 +1977,16 @@
                                 </div>
                                 <div class="text-[10px] text-slate-400 flex justify-between pt-0.5">
                                     <span>Direct L1: ${formatUsd(m.directL1Biz)} (${m.activeDirectCount})</span>
-                                    <span>Team L2+: ${formatUsd(m.teamL2PlusBiz)}</span>
+                                    <span>Depth L2+: ${formatUsd(m.teamL2PlusBiz)}</span>
                                 </div>
                             </div>
                         </td>
                         <td class="py-3.5 px-3 align-top">
                             <div class="font-extrabold text-cyan-300">${formatUsd(m.postQualTeamBiz)}</div>
-                            <div class="text-[10px] text-slate-400">Eligible 10% Volume</div>
+                            <div class="text-[10px] text-slate-400">Eligible 10% Full-Depth Vol</div>
                             ${m.breakawayLeaders && m.breakawayLeaders.length > 0
                                 ? `<div class="mt-1 text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                                     <i class="fa-solid fa-scissors mr-1"></i>${m.breakawayLeaders.length} Breakaway: ${m.breakawayLeaders.map(b => b.name).join(", ")}
+                                     <i class="fa-solid fa-scissors mr-1"></i>${m.breakawayLeaders.length} Breakout (${formatUsd(m.breakawayCutOffVolume)} cut): ${m.breakawayLeaders.map(b => b.name).join(", ")}
                                    </div>`
                                 : `<div class="mt-1 text-[10px] text-slate-500">0 Sub-Promoter Cut-Offs</div>`}
                         </td>
@@ -1827,7 +1997,10 @@
                         </td>
                         <td class="py-3.5 px-3 text-right align-top">
                             <div class="inline-flex flex-wrap justify-end gap-1.5">
-                                <button onclick="openPromoterTeamModal('${m.wallet}')" title="Inspect Team" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 text-[11px] font-bold cursor-pointer">
+                                <button onclick="openPromoterLedgerCard('${m.wallet}')" title="Open Dedicated Ledger" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-200 text-[11px] font-bold cursor-pointer">
+                                    Ledger
+                                </button>
+                                <button onclick="openPromoterTeamModal('${m.wallet}')" title="Inspect Full-Depth Team" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 text-[11px] font-bold cursor-pointer">
                                     Team
                                 </button>
                                 <button onclick="payPromoterOnChainUsdt('${m.wallet}', ${m.netDueUsdt})" ${m.netDueUsdt <= 0 ? "disabled" : ""} class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer ${m.netDueUsdt > 0 ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950" : "bg-slate-800 text-slate-500 cursor-not-allowed"}">
@@ -1859,6 +2032,8 @@
             document.getElementById("selectedPromotersTableBody").innerHTML = rowsHtml || `
                 <tr><td colspan="5" class="py-8 text-center text-slate-500">No promoters match this view.</td></tr>
             `;
+
+            renderActivePromoterLedgerCard();
 
             const logs = isolatedLeaderState.usdtPayoutLogs || [];
             document.getElementById("usdtLogCountBadge").innerText = `${logs.length} Records`;
@@ -1910,7 +2085,7 @@
             showToast(`Fresh weekly round started from ${formatDateTime(now)}! Active TempleDA holding balances preserved.`);
         };
 
-        // Additive Tool 4: Apply Custom Round Start & End Window
+        // Apply Custom Round Start & End Window
         window.applyCustomRoundWindow = async function() {
             const startVal = document.getElementById("customRoundStartInput")?.value;
             const endVal = document.getElementById("customRoundEndInput")?.value;
@@ -2188,7 +2363,7 @@
             return filteredResults;
         }
 
-        // Additive Tool 3: Score Breakdown & Admin Manual Bonus/Penalty Modal
+        // Score Breakdown & Admin Manual Bonus/Penalty Modal
         window.openScoreAuditModal = function(wallet) {
             const w = wallet.toLowerCase();
             const entry = computeWeeklyActivityLeaderboard().find(u => u.wallet === w);
@@ -2498,7 +2673,7 @@
             showToast("Telegram & Arena settings saved!");
         };
 
-        // Additive Tool 5: Custom Telegram Broadcast Box
+        // Custom Telegram Broadcast Box
         window.sendCustomTelegramBroadcast = async function() {
             const inp = document.getElementById("customTelegramBroadcastInput");
             const rawMsg = (inp?.value || "").trim();
