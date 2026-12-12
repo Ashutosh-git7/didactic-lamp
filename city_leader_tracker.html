@@ -199,17 +199,18 @@
                     <div>
                         <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
                             <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 text-xs flex items-center justify-center font-black">1</span>
-                            Assign New Promoter (Step 1 Selection)
+                            Assign New Promoter (Step 1 Selection + Qualification Preview)
                         </h2>
-                        <p class="text-xs text-slate-400">Search any TGIP Protocol member by name, mobile, or wallet address—or add a wallet manually.</p>
+                        <p class="text-xs text-slate-400">Search any TGIP Protocol member by name, mobile, or wallet to inspect full Self ID, Directs, Team Volume &amp; Upline Breakaway status before assigning.</p>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-3">
                     <div class="lg:col-span-2 relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
                         <input id="promoterSearchInput" type="text" oninput="renderSearchResults()" placeholder="Search TGIP member by Name, Mobile, or Wallet (0x...)..." class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-amber-400 rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none">
                     </div>
+                    <input id="manualCityInput" type="text" placeholder="City / Group (e.g. Ranchi)" class="bg-slate-950/90 border border-slate-700/80 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none">
                     <div class="flex gap-2">
                         <input id="manualWalletInput" type="text" placeholder="Manual 0x... wallet" class="flex-1 bg-slate-950/90 border border-slate-700/80 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none font-mono-code">
                         <button onclick="addManualPromoterWallet()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shrink-0 transition-colors cursor-pointer">
@@ -218,8 +219,8 @@
                     </div>
                 </div>
 
-                <!-- Live Search Matches -->
-                <div id="promoterSearchResults" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                <!-- Live Search Matches with Full Qualification Breakdown -->
+                <div id="promoterSearchResults" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
             </div>
 
             <!-- Step 2: Qualified & Selected Promoters Management Table -->
@@ -230,7 +231,7 @@
                             <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs flex items-center justify-center font-black">2</span>
                             Selected &amp; Qualified Promoters (10% Breakaway Engine)
                         </h2>
-                        <p class="text-xs text-slate-400">Qualification: $100 Self ID + $1,000 Team Business. Sub-promoter legs automatically break away.</p>
+                        <p class="text-xs text-slate-400">Qualification: $100 Self ID + $1,000 Direct &amp; Team Business. Sub-promoter legs automatically break away.</p>
                     </div>
 
                     <!-- Filter Tabs & CSV Export -->
@@ -251,9 +252,9 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                                <th class="py-3 px-3">Promoter Details</th>
-                                <th class="py-3 px-3">Qualification Progress</th>
-                                <th class="py-3 px-3">Net Team Biz (Post-Qual)</th>
+                                <th class="py-3 px-3">City / Promoter &amp; Mobile</th>
+                                <th class="py-3 px-3">Qualification Progress ($100 Self + $1000 Team)</th>
+                                <th class="py-3 px-3">Breakaway &amp; Net Team Biz</th>
                                 <th class="py-3 px-3">10% Commission</th>
                                 <th class="py-3 px-3 text-right">Actions &amp; Payout</th>
                             </tr>
@@ -371,6 +372,32 @@
                         <i class="fa-solid fa-sliders"></i>
                         <span>Bot &amp; Schedule</span>
                     </button>
+                </div>
+
+                <!-- Admin Customizable Weekly Prize & Custom Reward Item Bar -->
+                <div class="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-end">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Reward Type / Custom Item</label>
+                        <input id="rewardUnitLabelInput" type="text" placeholder="TempleDA / USDT / iPhone / Gift" value="TempleDA" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs font-bold text-cyan-300 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1">🥇 1st Place Prize Qty / Amount</label>
+                        <input id="rewardTop1Input" type="number" min="0" step="any" value="500" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs font-extrabold text-amber-300 font-mono-code outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">🥈 2nd Place Prize Qty / Amount</label>
+                        <input id="rewardTop2Input" type="number" min="0" step="any" value="300" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-200 font-mono-code outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-orange-300 mb-1">🥉 3rd Place Prize Qty / Amount</label>
+                        <input id="rewardTop3Input" type="number" min="0" step="any" value="200" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs font-extrabold text-orange-300 font-mono-code outline-none">
+                    </div>
+                    <div>
+                        <button onclick="saveWeeklyPrizeSetup()" class="w-full py-2 px-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Save Prize Setup</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Collapsible Telegram & Reward Settings Drawer -->
@@ -611,6 +638,7 @@
                 minEntryGateEnabled: true,
                 roundStartTs: Date.now(),
                 currentWeekKey: getCurrentIsoWeekKey(Date.now()),
+                rewardUnitLabel: "TempleDA",
                 top1DefaultTokens: 500,
                 top2DefaultTokens: 300,
                 top3DefaultTokens: 200,
@@ -1028,26 +1056,85 @@
 
         function getDownlineTeamMetrics(rootWallet, childrenMap, excludeSubtreesSet = new Set()) {
             let totalTeamBiz = 0;
-            let postQualTeamBiz = 0;
+            let directL1Biz = 0;
+            let teamL2PlusBiz = 0;
+            let activeDirectCount = 0;
+            let activeDirect100Count = 0;
+            const breakawayLeaders = [];
             const visited = new Set([rootWallet]);
-            const queue = [...(childrenMap[rootWallet] || [])];
+
+            const directKids = childrenMap[rootWallet] || [];
+            directKids.forEach(dw => {
+                const dSelf = getUserSelfInvestmentUsd(dw);
+                if (dSelf > 0) {
+                    activeDirectCount++;
+                    if (dSelf >= 100) activeDirect100Count++;
+                }
+            });
+
+            const queue = directKids.map(w => ({ wallet: w, depth: 1 }));
 
             while (queue.length > 0) {
-                const curr = queue.shift();
+                const { wallet: curr, depth } = queue.shift();
                 if (!curr || visited.has(curr)) continue;
                 visited.add(curr);
 
                 // Breakaway cut-off: if this downline member is an independent qualified promoter, skip their leg
-                if (excludeSubtreesSet.has(curr)) continue;
+                if (excludeSubtreesSet.has(curr)) {
+                    const subMeta = isolatedLeaderState.selectedLeaders[curr] || {};
+                    const subUser = globalUsersMap[curr] || {};
+                    breakawayLeaders.push({
+                        wallet: curr,
+                        name: subMeta.name || subUser.name || shortAddr(curr),
+                        city: subMeta.city || "TGIP"
+                    });
+                    continue;
+                }
 
                 const selfUsd = getUserSelfInvestmentUsd(curr);
                 totalTeamBiz += selfUsd;
+                if (depth === 1) {
+                    directL1Biz += selfUsd;
+                } else {
+                    teamL2PlusBiz += selfUsd;
+                }
 
                 const kids = childrenMap[curr] || [];
-                kids.forEach(k => { if (!visited.has(k)) queue.push(k); });
+                kids.forEach(k => { if (!visited.has(k)) queue.push({ wallet: k, depth: depth + 1 }); });
             }
-            postQualTeamBiz = Math.max(0, totalTeamBiz - TEAM_BIZ_TARGET_USD);
-            return { totalTeamBiz, postQualTeamBiz };
+            const postQualTeamBiz = Math.max(0, totalTeamBiz - TEAM_BIZ_TARGET_USD);
+            return {
+                totalTeamBiz,
+                directL1Biz,
+                teamL2PlusBiz,
+                postQualTeamBiz,
+                activeDirectCount,
+                activeDirect100Count,
+                breakawayLeaders
+            };
+        }
+
+        function findNearestApprovedUpline(wallet) {
+            const w = wallet.toLowerCase();
+            const visited = new Set([w]);
+            let curr = w;
+            while (curr) {
+                const u = globalUsersMap[curr];
+                const spon = u ? String(u.sponsor || u.referrer || "").trim().toLowerCase() : "";
+                if (!spon || visited.has(spon)) break;
+                visited.add(spon);
+                if (isolatedLeaderState.selectedLeaders[spon]) {
+                    const meta = isolatedLeaderState.selectedLeaders[spon];
+                    const su = globalUsersMap[spon] || {};
+                    return {
+                        wallet: spon,
+                        name: meta.name || su.name || shortAddr(spon),
+                        city: meta.city || "TGIP"
+                    };
+                }
+                curr = spon;
+            }
+            return null;
         }
 
         function computeLeaderMetrics(wallet) {
@@ -1069,7 +1156,15 @@
             });
 
             const selfUsd = getUserSelfInvestmentUsd(w);
-            const { totalTeamBiz, postQualTeamBiz } = getDownlineTeamMetrics(w, childrenMap, qualifiedSet);
+            const {
+                totalTeamBiz,
+                directL1Biz,
+                teamL2PlusBiz,
+                postQualTeamBiz,
+                activeDirectCount,
+                activeDirect100Count,
+                breakawayLeaders
+            } = getDownlineTeamMetrics(w, childrenMap, qualifiedSet);
             const isQualified = (selfUsd >= SELF_ID_TARGET_USD && totalTeamBiz >= TEAM_BIZ_TARGET_USD);
             const isPaused = Boolean(meta.isPaused);
 
@@ -1089,9 +1184,15 @@
                 name: u.name || u.username || meta.name || "TGIP Member",
                 mobile: u.mobile || u.phone || meta.phone || "—",
                 city: meta.city || "TGIP",
+                addedAt: Number(meta.addedAt || 0),
                 selfUsd,
                 totalTeamBiz,
+                directL1Biz,
+                teamL2PlusBiz,
                 postQualTeamBiz,
+                activeDirectCount,
+                activeDirect100Count,
+                breakawayLeaders,
                 isQualified,
                 isPaused,
                 grossEarnedUsdt,
@@ -1108,12 +1209,13 @@
                 return;
             }
 
+            const childrenMap = buildReferralChildrenMap();
             const matches = Object.values(globalUsersMap).filter(u => {
                 const name = String(u.name || u.username || "").toLowerCase();
                 const mob  = String(u.mobile || u.phone || "").toLowerCase();
                 const wal  = String(u.wallet || "").toLowerCase();
                 return name.includes(q) || mob.includes(q) || wal.includes(q);
-            }).slice(0, 9);
+            }).slice(0, 12);
 
             if (matches.length === 0) {
                 container.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-2">No matching TGIP member found for "${q}".</div>`;
@@ -1123,14 +1225,51 @@
             container.innerHTML = matches.map(u => {
                 const alreadyAdded = Boolean(isolatedLeaderState.selectedLeaders[u.wallet]);
                 const selfUsd = getUserSelfInvestmentUsd(u.wallet);
+                const teamMetrics = getDownlineTeamMetrics(u.wallet, childrenMap, new Set());
+                const upline = findNearestApprovedUpline(u.wallet);
+                const isSelfReady = selfUsd >= SELF_ID_TARGET_USD;
+                const isTeamReady = teamMetrics.totalTeamBiz >= TEAM_BIZ_TARGET_USD;
+
                 return `
-                    <div class="glass-subtle rounded-xl p-3 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="text-xs font-extrabold text-white truncate">${u.name || u.username || "TGIP User"}</div>
-                            <div class="text-[11px] text-slate-400 font-mono-code">${shortAddr(u.wallet)} • Self: ${formatUsd(selfUsd)}</div>
+                    <div class="glass-subtle rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border ${isSelfReady && isTeamReady ? "border-emerald-500/40" : "border-slate-700/70"}">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="text-xs sm:text-sm font-extrabold text-white truncate">${u.name || u.username || "TGIP User"}</div>
+                                    <div class="text-[11px] text-emerald-400 font-mono-code"><i class="fa-solid fa-phone mr-1"></i>${u.mobile || u.phone || "—"}</div>
+                                    <div class="text-[10px] text-slate-400 font-mono-code truncate">${shortAddr(u.wallet)}</div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${isSelfReady ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}">
+                                    Self: ${formatUsd(selfUsd)} ${isSelfReady ? "✓" : ""}
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-1.5 mt-2.5 p-2 rounded-xl bg-slate-950/80 border border-slate-800/80 text-[10px] font-mono-code">
+                                <div>
+                                    <span class="text-slate-400 block">Directs</span>
+                                    <strong class="text-sky-300">${teamMetrics.activeDirectCount} (${teamMetrics.activeDirect100Count} $100+)</strong>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400 block">Direct L1</span>
+                                    <strong class="text-emerald-300">${formatUsd(teamMetrics.directL1Biz)}</strong>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400 block">Total Team</span>
+                                    <strong class="${isTeamReady ? "text-emerald-300" : "text-amber-300"}">${formatUsd(teamMetrics.totalTeamBiz)}</strong>
+                                </div>
+                            </div>
+
+                            ${upline
+                                ? `<div class="mt-2 text-[10px] px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300">
+                                     <i class="fa-solid fa-scissors mr-1"></i> Upline: <strong>${upline.name} (${upline.city})</strong> — Breakaway applies
+                                   </div>`
+                                : `<div class="mt-2 text-[10px] px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">
+                                     <i class="fa-solid fa-check-circle mr-1"></i> Independent Line (No Upline Promoter)
+                                   </div>`}
                         </div>
-                        <button onclick="assignPromoter('${u.wallet}')" ${alreadyAdded ? "disabled" : ""} class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold shrink-0 cursor-pointer ${alreadyAdded ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-amber-400 hover:bg-amber-300 text-slate-950"}">
-                            ${alreadyAdded ? "Assigned ✓" : "+ Assign"}
+
+                        <button onclick="assignPromoter('${u.wallet}')" ${alreadyAdded ? "disabled" : ""} class="w-full py-2 px-3 rounded-xl text-xs font-extrabold cursor-pointer ${alreadyAdded ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-amber-400 hover:bg-amber-300 text-slate-950"}">
+                            ${alreadyAdded ? "Already Assigned ✓" : "+ Assign to Step 1"}
                         </button>
                     </div>
                 `;
@@ -1141,8 +1280,9 @@
             const w = wallet.toLowerCase();
             if (isolatedLeaderState.selectedLeaders[w]) return;
             const u = globalUsersMap[w] || {};
+            const cityVal = (document.getElementById("manualCityInput")?.value || "").trim() || "TGIP";
             isolatedLeaderState.selectedLeaders[w] = {
-                city: "TGIP",
+                city: cityVal,
                 name: u.name || u.username || "TGIP Promoter",
                 phone: u.mobile || u.phone || "—",
                 addedAt: Date.now(),
@@ -1152,7 +1292,7 @@
             await saveIsolatedLedger();
             renderSearchResults();
             renderPromotersDashboard();
-            showToast(`Promoter ${shortAddr(w)} added to isolated tracker.`);
+            showToast(`Promoter ${shortAddr(w)} (${cityVal}) added to isolated tracker.`);
         };
 
         window.addManualPromoterWallet = async function() {
@@ -1390,27 +1530,54 @@
 
                 return `
                     <tr class="hover:bg-slate-900/50 transition-colors">
-                        <td class="py-3.5 px-3">
-                            <div class="font-extrabold text-white">${m.name}</div>
-                            <div class="text-[11px] text-slate-400 font-mono-code">${shortAddr(m.wallet)} • ${m.mobile}</div>
+                        <td class="py-3.5 px-3 align-top">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-extrabold">${m.city}</span>
+                                <span class="font-extrabold text-white">${m.name}</span>
+                            </div>
+                            <div class="text-[11px] text-emerald-400 font-mono-code mt-0.5"><i class="fa-solid fa-phone mr-1"></i>${m.mobile}</div>
+                            <div class="text-[10px] text-slate-400 font-mono-code">${shortAddr(m.wallet)}</div>
+                            ${m.addedAt ? `<div class="text-[10px] text-slate-500 mt-0.5">Added: ${formatDateTime(m.addedAt)}</div>` : ""}
                         </td>
-                        <td class="py-3.5 px-3">
-                            <div class="flex items-center gap-2 mb-1">
+                        <td class="py-3.5 px-3 align-top min-w-[210px]">
+                            <div class="flex items-center gap-2 mb-1.5">
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${m.isQualified ? (m.isPaused ? "bg-amber-500/20 text-amber-300" : "bg-emerald-500/20 text-emerald-300") : "bg-slate-800 text-slate-300"}">
-                                    ${m.isQualified ? (m.isPaused ? "PAUSED" : "QUALIFIED ✓") : "IN PROGRESS"}
+                                    ${m.isQualified ? (m.isPaused ? "PAUSED" : "QUALIFIED PROMOTER ✓") : "STEP 1 IN PROGRESS"}
                                 </span>
                             </div>
-                            <div class="text-[11px] text-slate-300">Self: <strong>${formatUsd(m.selfUsd)}</strong> (${selfPct}%) • Team: <strong>${formatUsd(m.totalTeamBiz)}</strong> (${teamPct}%)</div>
+                            <div class="text-[11px] text-slate-300 space-y-1">
+                                <div class="flex justify-between">
+                                    <span>1. Self ID ($100):</span>
+                                    <strong class="${m.selfUsd >= SELF_ID_TARGET_USD ? "text-emerald-400" : "text-amber-300"}">${formatUsd(m.selfUsd)} (${selfPct}%)</strong>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>2. Team Biz ($1000):</span>
+                                    <strong class="${m.totalTeamBiz >= TEAM_BIZ_TARGET_USD ? "text-emerald-400" : "text-amber-300"}">${formatUsd(m.totalTeamBiz)} (${teamPct}%)</strong>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full ${m.isQualified ? "bg-emerald-400" : "bg-amber-400"}" style="width: ${teamPct}%"></div>
+                                </div>
+                                <div class="text-[10px] text-slate-400 flex justify-between pt-0.5">
+                                    <span>Direct L1: ${formatUsd(m.directL1Biz)} (${m.activeDirectCount})</span>
+                                    <span>Team L2+: ${formatUsd(m.teamL2PlusBiz)}</span>
+                                </div>
+                            </div>
                         </td>
-                        <td class="py-3.5 px-3">
+                        <td class="py-3.5 px-3 align-top">
                             <div class="font-extrabold text-cyan-300">${formatUsd(m.postQualTeamBiz)}</div>
-                            <div class="text-[10px] text-slate-400">Net of breakaways</div>
+                            <div class="text-[10px] text-slate-400">Eligible 10% Volume</div>
+                            ${m.breakawayLeaders && m.breakawayLeaders.length > 0
+                                ? `<div class="mt-1 text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                     <i class="fa-solid fa-scissors mr-1"></i>${m.breakawayLeaders.length} Breakaway: ${m.breakawayLeaders.map(b => b.name).join(", ")}
+                                   </div>`
+                                : `<div class="mt-1 text-[10px] text-slate-500">0 Sub-Promoter Cut-Offs</div>`}
                         </td>
-                        <td class="py-3.5 px-3">
-                            <div class="font-black text-amber-400 text-sm">${formatUsd(m.netDueUsdt)} Due</div>
+                        <td class="py-3.5 px-3 align-top">
+                            <div class="text-[11px] text-slate-400">10% Gross: <strong class="text-slate-200">${formatUsd(m.grossEarnedUsdt)}</strong></div>
+                            <div class="font-black text-amber-400 text-sm mt-0.5">${formatUsd(m.netDueUsdt)} Due</div>
                             <div class="text-[11px] text-emerald-400">Paid: ${formatUsd(m.paidUsdt)}</div>
                         </td>
-                        <td class="py-3.5 px-3 text-right">
+                        <td class="py-3.5 px-3 text-right align-top">
                             <div class="inline-flex flex-wrap justify-end gap-1.5">
                                 <button onclick="payPromoterOnChainUsdt('${m.wallet}', ${m.netDueUsdt})" ${m.netDueUsdt <= 0 ? "disabled" : ""} class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer ${m.netDueUsdt > 0 ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950" : "bg-slate-800 text-slate-500 cursor-not-allowed"}">
                                     Send USDT
@@ -1791,17 +1958,22 @@
             const board = computeWeeklyActivityLeaderboard();
 
             const podiumMeta = [
-                { rank: 1, medal: "🥇 1st Place", border: "border-amber-400/50", badge: "bg-amber-400 text-slate-950", defAmt: cfg.top1DefaultTokens || 500 },
-                { rank: 2, medal: "🥈 2nd Place", border: "border-slate-300/40", badge: "bg-slate-200 text-slate-950", defAmt: cfg.top2DefaultTokens || 300 },
-                { rank: 3, medal: "🥉 3rd Place", border: "border-orange-400/40", badge: "bg-orange-400 text-slate-950", defAmt: cfg.top3DefaultTokens || 200 }
+                { rank: 1, medal: "🥇 1st Place", border: "border-amber-400/50", badge: "bg-amber-400 text-slate-950", defAmt: cfg.top1DefaultTokens ?? 500 },
+                { rank: 2, medal: "🥈 2nd Place", border: "border-slate-300/40", badge: "bg-slate-200 text-slate-950", defAmt: cfg.top2DefaultTokens ?? 300 },
+                { rank: 3, medal: "🥉 3rd Place", border: "border-orange-400/40", badge: "bg-orange-400 text-slate-950", defAmt: cfg.top3DefaultTokens ?? 200 }
             ];
+            const unitLabel = String(cfg.rewardUnitLabel || "TempleDA").trim() || "TempleDA";
+            const isTokenReward = unitLabel.toLowerCase().includes("templeda");
 
             document.getElementById("weeklyTop3PodiumGrid").innerHTML = podiumMeta.map((pm, i) => {
                 const u = board[i];
                 if (!u) {
                     return `
                         <div class="glass-card rounded-2xl p-4 border ${pm.border} flex flex-col justify-between">
-                            <div class="text-xs font-black text-slate-400">${pm.medal}</div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black text-slate-400">${pm.medal}</span>
+                                <span class="text-[11px] font-extrabold text-amber-300">${pm.defAmt} ${unitLabel}</span>
+                            </div>
                             <div class="py-6 text-center text-xs text-slate-500">Awaiting eligible contender</div>
                         </div>
                     `;
@@ -1825,10 +1997,14 @@
                         </div>
 
                         <div class="pt-2 border-t border-slate-800 flex items-center gap-2">
-                            <input id="${inpId}" type="number" value="${pm.defAmt}" class="w-24 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white">
-                            <button onclick="payTempleDaTokenReward('${u.wallet}', '${inpId}', '${pm.medal}')" class="flex-1 py-1.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs cursor-pointer">
-                                Send TempleDA
-                            </button>
+                            <input id="${inpId}" type="number" step="any" value="${pm.defAmt}" class="w-24 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white">
+                            ${isTokenReward
+                                ? `<button onclick="payTempleDaTokenReward('${u.wallet}', '${inpId}', '${pm.medal}')" class="flex-1 py-1.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs cursor-pointer">
+                                     Send ${unitLabel}
+                                   </button>`
+                                : `<button onclick="logCustomWinnerPrize('${u.wallet}', '${inpId}', '${pm.medal}')" class="flex-1 py-1.5 px-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-xs cursor-pointer">
+                                     Award ${unitLabel}
+                                   </button>`}
                         </div>
                     </div>
                 `;
@@ -1931,18 +2107,63 @@
             document.getElementById("tgAutoPostCheckbox").checked = Boolean(cfg.tgAutoPostEnabled);
             const gateCb = document.getElementById("minEntryGateCheckbox");
             if (gateCb) gateCb.checked = cfg.minEntryGateEnabled !== false;
+
+            const unitInp = document.getElementById("rewardUnitLabelInput");
+            const t1Inp = document.getElementById("rewardTop1Input");
+            const t2Inp = document.getElementById("rewardTop2Input");
+            const t3Inp = document.getElementById("rewardTop3Input");
+            if (unitInp) unitInp.value = cfg.rewardUnitLabel || "TempleDA";
+            if (t1Inp) t1Inp.value = cfg.top1DefaultTokens ?? 500;
+            if (t2Inp) t2Inp.value = cfg.top2DefaultTokens ?? 300;
+            if (t3Inp) t3Inp.value = cfg.top3DefaultTokens ?? 200;
         }
 
-        window.saveTelegramConfig = async function() {
+        window.saveWeeklyPrizeSetup = async function() {
             const cfg = isolatedLeaderState.weeklyConfig;
-            cfg.tgBotToken = (document.getElementById("tgBotTokenInput").value || "").trim();
-            cfg.tgChatId = (document.getElementById("tgChatIdInput").value || "").trim();
-            cfg.tgAutoPostEnabled = Boolean(document.getElementById("tgAutoPostCheckbox").checked);
-            const gateCb = document.getElementById("minEntryGateCheckbox");
-            if (gateCb) cfg.minEntryGateEnabled = Boolean(gateCb.checked);
+            cfg.rewardUnitLabel = (document.getElementById("rewardUnitLabelInput")?.value || "TempleDA").trim() || "TempleDA";
+            cfg.top1DefaultTokens = Math.max(0, parseFloat(document.getElementById("rewardTop1Input")?.value || "500") || 0);
+            cfg.top2DefaultTokens = Math.max(0, parseFloat(document.getElementById("rewardTop2Input")?.value || "300") || 0);
+            cfg.top3DefaultTokens = Math.max(0, parseFloat(document.getElementById("rewardTop3Input")?.value || "200") || 0);
             await saveIsolatedLedger();
             renderWeeklyRewardsArena();
-            showToast("Weekly Reward & Bot configuration saved.");
+            showToast(`Prize setup saved: ${cfg.top1DefaultTokens} / ${cfg.top2DefaultTokens} / ${cfg.top3DefaultTokens} ${cfg.rewardUnitLabel}`);
+        };
+
+        window.logCustomWinnerPrize = async function(wallet, inputId, rankLabel = "Weekly Winner") {
+            const w = wallet.toLowerCase();
+            const cfg = isolatedLeaderState.weeklyConfig;
+            const unitLabel = String(cfg.rewardUnitLabel || "Custom Prize").trim();
+            const inp = document.getElementById(inputId);
+            const qty = parseFloat(inp ? inp.value : "0");
+            if (!qty || qty <= 0) {
+                showToast(`Enter a valid ${unitLabel} quantity/amount.`, true);
+                return;
+            }
+            const userObj = globalUsersMap[w] || { name: "TGIP Winner" };
+            const winnerName = userObj.name || userObj.username || "TGIP Winner";
+
+            isolatedLeaderState.templeDaLogs.unshift({
+                id: `PRIZE_${Date.now()}`,
+                ts: Date.now(),
+                wallet: w,
+                name: `${winnerName} (${rankLabel})`,
+                amount: qty,
+                txHash: `Custom Reward Awarded: ${qty} ${unitLabel}`
+            });
+            await saveIsolatedLedger();
+            renderWeeklyRewardsArena();
+            showToast(`Awarded ${qty} ${unitLabel} to ${winnerName}!`);
+
+            try {
+                const msg =
+                    `🎉 <b>CONGRATULATIONS! WEEKLY REWARD AWARDED</b>\n` +
+                    `━━━━━━━━━━━━━━━━━━━━\n` +
+                    `🏆 Achievement: <b>${rankLabel}</b>\n` +
+                    `👤 Winner: <b>${winnerName}</b> (${shortAddr(w)})\n` +
+                    `🎁 Reward Awarded: <b>${qty} ${unitLabel}</b>\n\n` +
+                    `💎 <i>Hold TempleDA in your TGIP wallet for +50 Loyalty Points next week!</i>`;
+                await dispatchTelegramMessage(msg);
+            } catch (_) {}
         };
 
         function copyTextToClipboardSafe(text) {
@@ -1961,27 +2182,36 @@
             let msg = "";
 
             if (type === "KICKOFF") {
+                const unitLabel = String(isolatedLeaderState.weeklyConfig.rewardUnitLabel || "TempleDA").trim();
+                const p1 = isolatedLeaderState.weeklyConfig.top1DefaultTokens ?? 500;
+                const p2 = isolatedLeaderState.weeklyConfig.top2DefaultTokens ?? 300;
+                const p3 = isolatedLeaderState.weeklyConfig.top3DefaultTokens ?? 200;
                 msg =
-                    `🚀 *TGIP WEEKLY TEMPLEDA REWARD ARENA IS LIVE!*\n` +
+                    `🚀 *TGIP WEEKLY ${unitLabel.toUpperCase()} REWARD ARENA IS LIVE!*\n` +
                     `━━━━━━━━━━━━━━━━━━━━\n` +
-                    `Compete weekly for *TempleDA (BEP-20)* token rewards!\n\n` +
+                    `Compete weekly for *${unitLabel}* rewards!\n\n` +
                     `🎯 *Minimum Entry Gate:* Complete at least *1 Self ID Upgrade* OR *1 Direct (Level 1) Joining/Upgrade* in the active week to enter the race!\n` +
                     `✅ *Fair Direct-Only Scoring:* Only Self Upgrades & Direct (L1) Joinings/Upgrades count.\n` +
                     `💎 *Diamond Holder Loyalty Bonus:* Hold any TempleDA token in your TGIP wallet without selling for *+50 Loyalty Points* every week!\n\n` +
                     `🏆 *Sunday Top 3 Rewards:*\n` +
-                    `🥇 1st Place: *500 TempleDA*\n` +
-                    `🥈 2nd Place: *300 TempleDA*\n` +
-                    `🥉 3rd Place: *200 TempleDA*\n\n` +
+                    `🥇 1st Place: *${p1} ${unitLabel}*\n` +
+                    `🥈 2nd Place: *${p2} ${unitLabel}*\n` +
+                    `🥉 3rd Place: *${p3} ${unitLabel}*\n\n` +
                     `🔥 Upgrade your ID, bring 1 Direct, and hold TempleDA to claim the podium this Sunday!`;
             } else if (type === "WINNERS") {
                 const top3 = board.slice(0, 3);
                 const medals = ["🥇 1st Winner", "🥈 2nd Winner", "🥉 3rd Winner"];
-                const defaults = [500, 300, 200];
+                const unitLabel = String(isolatedLeaderState.weeklyConfig.rewardUnitLabel || "TempleDA").trim();
+                const defaults = [
+                    isolatedLeaderState.weeklyConfig.top1DefaultTokens ?? 500,
+                    isolatedLeaderState.weeklyConfig.top2DefaultTokens ?? 300,
+                    isolatedLeaderState.weeklyConfig.top3DefaultTokens ?? 200
+                ];
                 const blocks = top3.length > 0
                     ? top3.map((u, idx) =>
                         `${medals[idx]}: *${u.name}* (${shortAddr(u.wallet)})\n` +
                         `   • Score: *${u.overallScore} PTS* | Direct+Self Vol: *${formatUsd(u.totalDirectSystemVol)}*\n` +
-                        `   • Prize: *${defaults[idx]} TempleDA*`
+                        `   • Prize: *${defaults[idx]} ${unitLabel}*`
                       ).join("\n\n")
                     : "No eligible contenders yet.";
                 msg =
@@ -2035,17 +2265,21 @@
 
         window.sendTelegramLaunchKickoff = async function() {
             try {
+                const unitLabel = String(isolatedLeaderState.weeklyConfig.rewardUnitLabel || "TempleDA").trim();
+                const p1 = isolatedLeaderState.weeklyConfig.top1DefaultTokens ?? 500;
+                const p2 = isolatedLeaderState.weeklyConfig.top2DefaultTokens ?? 300;
+                const p3 = isolatedLeaderState.weeklyConfig.top3DefaultTokens ?? 200;
                 const msg =
-                    `🚀 <b>TGIP WEEKLY TEMPLEDA REWARD ARENA IS LIVE!</b>\n` +
+                    `🚀 <b>TGIP WEEKLY ${unitLabel.toUpperCase()} REWARD ARENA IS LIVE!</b>\n` +
                     `━━━━━━━━━━━━━━━━━━━━\n` +
-                    `Compete weekly for <b>TempleDA (BEP-20)</b> token rewards!\n\n` +
+                    `Compete weekly for <b>${unitLabel}</b> rewards!\n\n` +
                     `🎯 <b>Minimum Entry Gate:</b> Complete at least <b>1 Self ID Upgrade</b> OR <b>1 Direct (Level 1) Joining/Upgrade</b> in the active week to enter the race!\n` +
                     `✅ <b>Fair Direct-Only Scoring:</b> Only your Self ID Upgrades &amp; Direct (Level 1) Joinings/Upgrades count.\n` +
                     `💎 <b>Diamond Holder Loyalty Bonus:</b> Hold any TempleDA token in your registered TGIP wallet without selling for an instant <b>+50 Loyalty Points</b> every week!\n\n` +
                     `🏆 <b>Sunday Top 3 Rewards:</b>\n` +
-                    `🥇 1st Place: <b>500 TempleDA</b>\n` +
-                    `🥈 2nd Place: <b>300 TempleDA</b>\n` +
-                    `🥉 3rd Place: <b>200 TempleDA</b>\n\n` +
+                    `🥇 1st Place: <b>${p1} ${unitLabel}</b>\n` +
+                    `🥈 2nd Place: <b>${p2} ${unitLabel}</b>\n` +
+                    `🥉 3rd Place: <b>${p3} ${unitLabel}</b>\n\n` +
                     `🔥 Upgrade your ID, grow your direct team, and hold TempleDA to claim the podium this Sunday!`;
                 await dispatchTelegramMessage(msg);
                 showToast("Launch Kickoff Post sent to Telegram!");
@@ -2084,19 +2318,24 @@
                     return;
                 }
                 const medals = ["🥇 1st Winner", "🥈 2nd Winner", "🥉 3rd Winner"];
-                const defaults = [500, 300, 200];
+                const unitLabel = String(isolatedLeaderState.weeklyConfig.rewardUnitLabel || "TempleDA").trim();
+                const defaults = [
+                    isolatedLeaderState.weeklyConfig.top1DefaultTokens ?? 500,
+                    isolatedLeaderState.weeklyConfig.top2DefaultTokens ?? 300,
+                    isolatedLeaderState.weeklyConfig.top3DefaultTokens ?? 200
+                ];
 
                 const winnerBlocks = top3.map((u, idx) =>
                     `${medals[idx]}: <b>${u.name}</b> (${shortAddr(u.wallet)})\n` +
                     `   • Score: <b>${u.overallScore} PTS</b> | Direct+Self Vol: <b>${formatUsd(u.totalDirectSystemVol)}</b>\n` +
-                    `   • Declared Prize: <b>${defaults[idx]} TempleDA</b>`
+                    `   • Declared Prize: <b>${defaults[idx]} ${unitLabel}</b>`
                 ).join("\n\n");
 
                 const msg =
                     `🏆 <b>OFFICIAL SUNDAY WINNERS ANNOUNCEMENT — TGIP ARENA</b>\n` +
                     `━━━━━━━━━━━━━━━━━━━━\n` +
                     `${winnerBlocks}\n\n` +
-                    `⏳ <i>On-chain BEP-20 TempleDA token payouts are being dispatched now!</i>`;
+                    `⏳ <i>Official ${unitLabel} rewards are being dispatched now!</i>`;
 
                 await dispatchTelegramMessage(msg);
                 showToast("Stage 1 Official Sunday Winners announced on Telegram!");
