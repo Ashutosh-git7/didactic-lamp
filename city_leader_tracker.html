@@ -129,7 +129,7 @@
                 </div>
             </div>
 
-            <!-- Live System Telemetry & Dedicated View Switcher -->
+            <!-- Live System Telemetry, Admin Balances & Dedicated View Switcher -->
             <div class="flex flex-wrap items-center gap-2.5">
                 <div class="glass-subtle px-3 py-2 rounded-xl text-xs flex items-center gap-2">
                     <span class="text-slate-400">TGIP Users:</span>
@@ -139,10 +139,30 @@
                     <span id="headerTotalTxCount" class="font-extrabold text-cyan-300">0</span>
                 </div>
 
+                <!-- Additive Tool 1: Live Admin Gas & Token Balance Strip -->
+                <div id="adminLiveBalanceStrip" class="glass-subtle px-3 py-2 rounded-xl text-xs flex flex-wrap items-center gap-2 font-mono-code">
+                    <span class="text-amber-300 font-bold" title="BNB Gas Balance"><i class="fa-solid fa-gas-pump mr-1"></i><span id="adminBnbBalanceVal">—</span> BNB</span>
+                    <span class="text-slate-600">|</span>
+                    <span class="text-emerald-300 font-bold" title="BEP-20 USDT Balance"><span id="adminUsdtBalanceVal">—</span> USDT</span>
+                    <span class="text-slate-600">|</span>
+                    <span class="text-cyan-300 font-bold" title="TempleDA Balance"><span id="adminTdaBalanceVal">—</span> TDA</span>
+                </div>
+
                 <div class="glass-subtle px-3 py-2 rounded-xl text-xs flex items-center gap-2">
                     <i class="fa-solid fa-user-shield text-amber-400"></i>
                     <span id="connectedAdminShort" class="font-mono-code font-bold text-amber-300">Connected</span>
                 </div>
+
+                <!-- Additive Tool 6: Full JSON Backup & Restore -->
+                <button onclick="downloadFullAdminBackupJson()" title="Download Full JSON Backup" class="px-2.5 py-2 rounded-xl glass-subtle hover:bg-slate-800 text-emerald-300 text-xs font-bold flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden sm:inline">Backup</span>
+                </button>
+                <label title="Restore JSON Backup" class="px-2.5 py-2 rounded-xl glass-subtle hover:bg-slate-800 text-cyan-300 text-xs font-bold flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-upload"></i>
+                    <span class="hidden sm:inline">Restore</span>
+                    <input type="file" accept="application/json" onchange="restoreAdminBackupJson(event)" class="hidden">
+                </label>
 
                 <button onclick="manualSyncRefresh()" title="Refresh Live Data" class="p-2.5 rounded-xl glass-subtle hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer">
                     <i id="refreshSpinIcon" class="fa-solid fa-arrows-rotate"></i>
@@ -323,6 +343,10 @@
                             <span id="rewardsPlanStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                                 ● PLAN ACTIVE
                             </span>
+                            <!-- Additive Tool 4: Live Countdown Pill -->
+                            <span id="roundLiveCountdownBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-code font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                <i class="fa-solid fa-hourglass-half mr-1"></i>Calculating...
+                            </span>
                         </div>
                         <p id="weeklyWindowSubtitle" class="text-xs text-slate-400 mt-1">
                             Active Round: Loading window... • Auto-rolls every Monday 00:00 AM with Carry-Forward TempleDA Balances
@@ -342,6 +366,24 @@
                         <button onclick="closeWeekAndRollover(true)" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-forward-step"></i>
                             <span>Close &amp; Next Week</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Additive Tool 4: Custom Round Start & End Date-Time Picker -->
+                <div class="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Custom Round Start (Date &amp; Time)</label>
+                        <input id="customRoundStartInput" type="datetime-local" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-white font-mono-code outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Custom Round End / Deadline (Optional)</label>
+                        <input id="customRoundEndInput" type="datetime-local" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-white font-mono-code outline-none">
+                    </div>
+                    <div>
+                        <button onclick="applyCustomRoundWindow()" class="w-full py-2 px-3.5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-200 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-calendar-check"></i>
+                            <span>Apply Custom Round Window</span>
                         </button>
                     </div>
                 </div>
@@ -368,9 +410,19 @@
                         <i class="fa-solid fa-gem"></i>
                         <span>Scan TGIP Holders (Anti-Sell)</span>
                     </button>
+                    <span id="nextAutoPostScheduleHint" class="text-[11px] font-mono-code text-sky-300 px-2">Next Auto-Post: Checking...</span>
                     <button onclick="toggleTelegramSettingsDrawer()" class="ml-auto px-3 py-2 rounded-xl glass-subtle hover:bg-slate-800 text-slate-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-sliders"></i>
                         <span>Bot &amp; Schedule</span>
+                    </button>
+                </div>
+
+                <!-- Additive Tool 5: Quick Telegram Custom Broadcast Box -->
+                <div class="pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row gap-2">
+                    <input id="customTelegramBroadcastInput" type="text" placeholder="Type any custom announcement (Hindi / English) to broadcast directly to Telegram group..." class="flex-1 bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 outline-none">
+                    <button onclick="sendCustomTelegramBroadcast()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm shrink-0 flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Send Broadcast</span>
                     </button>
                 </div>
 
@@ -459,7 +511,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h3 class="text-sm sm:text-base font-extrabold text-white">Top 10 Weekly Contenders (Eligible Entry + Direct-Only Scoring)</h3>
-                        <span class="text-[11px] text-slate-400">Entry Gate: 1 Self Upgrade OR 1 Direct (L1) Join/Upgrade • Flat +50 Pts for TempleDA Holders</span>
+                        <span class="text-[11px] text-slate-400">Entry Gate: 1 Self Upgrade OR 1 Direct (L1) Join/Upgrade • Flat +50 Pts for TempleDA Holders • Click Score to inspect/adjust points</span>
                     </div>
                     <button onclick="exportWeeklyLeaderboardCsv()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-file-csv text-emerald-400"></i>
@@ -556,6 +608,49 @@
         </div>
     </div>
 
+    <!-- Additive Tool 2: Promoter Downline & Breakaway Inspector Modal -->
+    <div id="promoterTeamModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="glass-card max-w-2xl w-full rounded-2xl p-5 border border-cyan-500/40 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div>
+                    <h3 id="promoterTeamModalTitle" class="text-base font-extrabold text-white">Promoter Team &amp; Breakaway Tree</h3>
+                    <p id="promoterTeamModalSub" class="text-xs text-slate-400">Direct L1 &amp; Team Volume Breakdown</p>
+                </div>
+                <button onclick="closePromoterTeamModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="promoterTeamModalBody" class="py-4 overflow-y-auto space-y-2 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- Additive Tool 3: Score Breakdown & Admin Manual Bonus/Penalty Modal -->
+    <div id="scoreAuditModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="glass-card max-w-md w-full rounded-2xl p-5 border border-amber-500/40">
+            <div class="flex items-center justify-between mb-2">
+                <h3 id="scoreAuditModalTitle" class="text-base font-extrabold text-white">Score Breakdown &amp; Manual Adjustment</h3>
+                <button onclick="closeScoreAuditModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="scoreAuditBreakdownBox" class="glass-subtle rounded-xl p-3 text-xs space-y-1.5 mb-4"></div>
+            <div class="space-y-2.5">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Add / Deduct Manual Bonus Points (e.g. +25 or -10)</label>
+                    <input id="manualBonusPtsInput" type="number" step="1" placeholder="e.g. 25" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono-code">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Reason / Note</label>
+                    <input id="manualBonusReasonInput" type="text" placeholder="e.g. Sunday promo boost" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-4">
+                <button onclick="closeScoreAuditModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">Close</button>
+                <button onclick="saveManualScoreAdjustment()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">Apply Points</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ===================================================================== -->
     <!-- 4. FIREBASE REALTIME DATABASE & EXECUTIVE COMMAND LOGIC               -->
     <!-- ===================================================================== -->
@@ -633,10 +728,12 @@
             usdtPayoutLogs: [],    // [{ id, ts, wallet, name, amount, txHash, method }]
             templeDaLogs: [],      // [{ id, ts, wallet, name, amount, txHash, note }]
             holderSnapshots: {},   // { wallet: { balance, holdingSinceTs, lastCheckedTs, soldFlag } }
+            manualScoreAdjustments: {}, // { wallet: { pts, reason, updatedAt } }
             weeklyConfig: {
                 rewardsPlanActive: true,
                 minEntryGateEnabled: true,
                 roundStartTs: Date.now(),
+                customRoundEndTs: null,
                 currentWeekKey: getCurrentIsoWeekKey(Date.now()),
                 rewardUnitLabel: "TempleDA",
                 top1DefaultTokens: 500,
@@ -650,8 +747,17 @@
             updatedAt: 0
         };
 
+        // Pre-hydrate from local backup immediately so reloads never lose recent state
+        try {
+            const cachedRaw = localStorage.getItem(LOCAL_BACKUP_KEY);
+            if (cachedRaw) {
+                isolatedLeaderState = normalizeCloudLedgerPayload(JSON.parse(cachedRaw));
+            }
+        } catch (_) {}
+
         let activeModalLeaderWallet = "";
         let pendingDeleteLeaderWallet = "";
+        let activeScoreAuditWallet = "";
         let promoterListFilter = "ALL";
         let firebaseListenersStarted = false;
 
@@ -708,6 +814,8 @@
         }
 
         function getNextSundayEndTs(fromTs = Date.now()) {
+            const cfgEnd = Number(isolatedLeaderState.weeklyConfig?.customRoundEndTs || 0);
+            if (cfgEnd && cfgEnd > Number(fromTs)) return cfgEnd;
             const d = new Date(fromTs);
             const day = d.getDay();
             const daysUntilSun = day === 0 ? 0 : 7 - day;
@@ -715,6 +823,13 @@
             sun.setDate(d.getDate() + daysUntilSun);
             sun.setHours(23, 59, 59, 999);
             return sun.getTime();
+        }
+
+        function toDateTimeLocalValue(ts) {
+            if (!ts) return "";
+            const d = new Date(ts);
+            const pad = n => String(n).padStart(2, "0");
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
         }
 
         // Normalize legacy Realtime DB state (leaders / payoutLogs / weeklyTokenLogs) seamlessly
@@ -767,6 +882,7 @@
                 usdtPayoutLogs: normalizedUsdtLogs,
                 templeDaLogs: normalizedTdaLogs,
                 holderSnapshots: val.holderSnapshots || isolatedLeaderState.holderSnapshots || {},
+                manualScoreAdjustments: val.manualScoreAdjustments || isolatedLeaderState.manualScoreAdjustments || {},
                 weeklyConfig: {
                     ...isolatedLeaderState.weeklyConfig,
                     ...(val.weeklyConfig || {})
@@ -817,8 +933,11 @@
                 document.getElementById("adminLockScreen").classList.add("hidden");
                 document.getElementById("adminMainApp").classList.remove("hidden");
 
+                syncSettingsInputsFromState();
                 refreshAllViews();
+                refreshAdminWalletBalances(selected).catch(() => {});
                 startTelegramAutoScheduler();
+                startRoundCountdownTicker();
                 showToast("Executive Command Center unlocked.");
 
                 initFirebaseListeners().catch((fbErr) => {
@@ -834,6 +953,46 @@
                 }
             }
         };
+
+        // Additive Tool 1: Fetch live BNB Gas, BEP-20 USDT & TempleDA balances for Master Admin
+        async function refreshAdminWalletBalances(walletAddr) {
+            const addr = walletAddr || connectedAdminAddress || MASTER_ADMIN_WALLET;
+            let provider = null;
+            for (const rpc of BSC_RPC_ENDPOINTS) {
+                try {
+                    const p = new ethers.JsonRpcProvider(rpc);
+                    await p.getBlockNumber();
+                    provider = p;
+                    break;
+                } catch (_) {}
+            }
+            if (!provider) return;
+
+            try {
+                const bnbWei = await provider.getBalance(addr);
+                const bnbVal = parseFloat(ethers.formatEther(bnbWei)).toFixed(4);
+                const bnbEl = document.getElementById("adminBnbBalanceVal");
+                if (bnbEl) bnbEl.innerText = bnbVal;
+            } catch (_) {}
+
+            try {
+                const usdt = new ethers.Contract(BSC_USDT_CONTRACT, ERC20_ABI, provider);
+                const uDec = await usdt.decimals();
+                const uRaw = await usdt.balanceOf(addr);
+                const uVal = parseFloat(ethers.formatUnits(uRaw, uDec)).toFixed(2);
+                const uEl = document.getElementById("adminUsdtBalanceVal");
+                if (uEl) uEl.innerText = uVal;
+            } catch (_) {}
+
+            try {
+                const tda = new ethers.Contract(TEMPLE_DA_CONTRACT, ERC20_ABI, provider);
+                const tDec = await tda.decimals();
+                const tRaw = await tda.balanceOf(addr);
+                const tVal = parseFloat(ethers.formatUnits(tRaw, tDec)).toFixed(1);
+                const tEl = document.getElementById("adminTdaBalanceVal");
+                if (tEl) tEl.innerText = tVal;
+            } catch (_) {}
+        }
 
         async function initFirebaseListeners() {
             if (firebaseListenersStarted) return;
@@ -992,9 +1151,47 @@
                     }
                 } catch (_) {}
             }
+            refreshAdminWalletBalances().catch(() => {});
             refreshAllViews();
             setTimeout(() => { if (icon) icon.classList.remove("fa-spin"); }, 650);
             showToast("Live Realtime Database synced.");
+        };
+
+        // Additive Tool 6: Full JSON Backup & Restore
+        window.downloadFullAdminBackupJson = function() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                adminLedger: isolatedLeaderState
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `TGIP_Executive_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("Full JSON backup downloaded.");
+        };
+
+        window.restoreAdminBackupJson = async function(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                const rawState = parsed.adminLedger || parsed;
+                isolatedLeaderState = normalizeCloudLedgerPayload(rawState);
+                await saveIsolatedLedger();
+                syncSettingsInputsFromState();
+                refreshAllViews();
+                showToast("Admin backup restored & synced!");
+            } catch (err) {
+                showToast("Invalid backup JSON file.", true);
+            } finally {
+                event.target.value = "";
+            }
         };
 
         // Pre-warm Firebase listeners on page load
@@ -1061,11 +1258,20 @@
             let activeDirectCount = 0;
             let activeDirect100Count = 0;
             const breakawayLeaders = [];
+            const directMembersList = [];
             const visited = new Set([rootWallet]);
 
             const directKids = childrenMap[rootWallet] || [];
             directKids.forEach(dw => {
                 const dSelf = getUserSelfInvestmentUsd(dw);
+                const dUser = globalUsersMap[dw] || {};
+                directMembersList.push({
+                    wallet: dw,
+                    name: dUser.name || dUser.username || shortAddr(dw),
+                    mobile: dUser.mobile || dUser.phone || "—",
+                    selfUsd: dSelf,
+                    isBreakaway: excludeSubtreesSet.has(dw)
+                });
                 if (dSelf > 0) {
                     activeDirectCount++;
                     if (dSelf >= 100) activeDirect100Count++;
@@ -1110,7 +1316,8 @@
                 postQualTeamBiz,
                 activeDirectCount,
                 activeDirect100Count,
-                breakawayLeaders
+                breakawayLeaders,
+                directMembersList
             };
         }
 
@@ -1163,7 +1370,8 @@
                 postQualTeamBiz,
                 activeDirectCount,
                 activeDirect100Count,
-                breakawayLeaders
+                breakawayLeaders,
+                directMembersList
             } = getDownlineTeamMetrics(w, childrenMap, qualifiedSet);
             const isQualified = (selfUsd >= SELF_ID_TARGET_USD && totalTeamBiz >= TEAM_BIZ_TARGET_USD);
             const isPaused = Boolean(meta.isPaused);
@@ -1193,6 +1401,7 @@
                 activeDirectCount,
                 activeDirect100Count,
                 breakawayLeaders,
+                directMembersList,
                 isQualified,
                 isPaused,
                 grossEarnedUsdt,
@@ -1200,6 +1409,44 @@
                 netDueUsdt
             };
         }
+
+        // Additive Tool 2: Promoter Team & Breakaway Modal
+        window.openPromoterTeamModal = function(wallet) {
+            const m = computeLeaderMetrics(wallet);
+            if (!m) return;
+            document.getElementById("promoterTeamModalTitle").innerText = `${m.name} (${m.city}) — Team & Breakaway Tree`;
+            document.getElementById("promoterTeamModalSub").innerText =
+                `Self: ${formatUsd(m.selfUsd)} | Direct L1: ${formatUsd(m.directL1Biz)} | Team L2+: ${formatUsd(m.teamL2PlusBiz)} | Net Eligible: ${formatUsd(m.postQualTeamBiz)}`;
+
+            const directsHtml = m.directMembersList.length === 0
+                ? `<div class="text-slate-500 py-3">No direct (L1) referrals found under this wallet.</div>`
+                : m.directMembersList.map(d => `
+                    <div class="glass-subtle rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-bold text-white">${d.name} <span class="text-slate-400 font-mono-code text-[10px]">(${shortAddr(d.wallet)})</span></div>
+                            <div class="text-[10px] text-emerald-400">${d.mobile}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-extrabold text-cyan-300">${formatUsd(d.selfUsd)}</div>
+                            ${d.isBreakaway
+                                ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">Breakaway Leg</span>`
+                                : `<span class="text-[10px] text-slate-400">Active Line</span>`}
+                        </div>
+                    </div>
+                `).join("");
+
+            document.getElementById("promoterTeamModalBody").innerHTML = `
+                <div class="text-[11px] font-bold uppercase text-amber-300 mb-1">Direct (Level 1) Members (${m.directMembersList.length})</div>
+                <div class="space-y-2">${directsHtml}</div>
+            `;
+            document.getElementById("promoterTeamModal").classList.remove("hidden");
+            document.getElementById("promoterTeamModal").classList.add("flex");
+        };
+
+        window.closePromoterTeamModal = function() {
+            document.getElementById("promoterTeamModal").classList.add("hidden");
+            document.getElementById("promoterTeamModal").classList.remove("flex");
+        };
 
         window.renderSearchResults = function() {
             const q = (document.getElementById("promoterSearchInput").value || "").trim().toLowerCase();
@@ -1412,6 +1659,7 @@
                 });
 
                 await saveIsolatedLedger();
+                refreshAdminWalletBalances(signerAddr).catch(() => {});
                 renderPromotersDashboard();
                 showToast(`Sent ${formatUsd(amt)} USDT on-chain! Hash: ${shortAddr(receipt.hash)}`);
             } catch (err) {
@@ -1533,7 +1781,7 @@
                         <td class="py-3.5 px-3 align-top">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-extrabold">${m.city}</span>
-                                <span class="font-extrabold text-white">${m.name}</span>
+                                <button onclick="openPromoterTeamModal('${m.wallet}')" class="font-extrabold text-white hover:text-cyan-300 underline decoration-slate-600 cursor-pointer text-left">${m.name}</button>
                             </div>
                             <div class="text-[11px] text-emerald-400 font-mono-code mt-0.5"><i class="fa-solid fa-phone mr-1"></i>${m.mobile}</div>
                             <div class="text-[10px] text-slate-400 font-mono-code">${shortAddr(m.wallet)}</div>
@@ -1579,6 +1827,9 @@
                         </td>
                         <td class="py-3.5 px-3 text-right align-top">
                             <div class="inline-flex flex-wrap justify-end gap-1.5">
+                                <button onclick="openPromoterTeamModal('${m.wallet}')" title="Inspect Team" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 text-[11px] font-bold cursor-pointer">
+                                    Team
+                                </button>
                                 <button onclick="payPromoterOnChainUsdt('${m.wallet}', ${m.netDueUsdt})" ${m.netDueUsdt <= 0 ? "disabled" : ""} class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer ${m.netDueUsdt > 0 ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950" : "bg-slate-800 text-slate-500 cursor-not-allowed"}">
                                     Send USDT
                                 </button>
@@ -1632,6 +1883,7 @@
         // =========================================================================
         async function checkAutomaticMondayRollover() {
             const cfg = isolatedLeaderState.weeklyConfig;
+            if (Number(cfg.customRoundEndTs || 0) > 0) return;
             const liveWeekKey = getCurrentIsoWeekKey(Date.now());
             if (cfg.currentWeekKey && cfg.currentWeekKey !== liveWeekKey) {
                 await closeWeekAndRollover(false);
@@ -1649,12 +1901,58 @@
         window.startFreshRoundFromNow = async function() {
             const now = Date.now();
             isolatedLeaderState.weeklyConfig.roundStartTs = now;
+            isolatedLeaderState.weeklyConfig.customRoundEndTs = null;
             isolatedLeaderState.weeklyConfig.currentWeekKey = getCurrentIsoWeekKey(now);
             isolatedLeaderState.weeklyConfig.rewardsPlanActive = true;
             await saveIsolatedLedger();
+            syncSettingsInputsFromState();
             renderWeeklyRewardsArena();
             showToast(`Fresh weekly round started from ${formatDateTime(now)}! Active TempleDA holding balances preserved.`);
         };
+
+        // Additive Tool 4: Apply Custom Round Start & End Window
+        window.applyCustomRoundWindow = async function() {
+            const startVal = document.getElementById("customRoundStartInput")?.value;
+            const endVal = document.getElementById("customRoundEndInput")?.value;
+            const parsedStart = startVal ? Date.parse(startVal) : NaN;
+            if (!parsedStart || Number.isNaN(parsedStart)) {
+                showToast("Select a valid Round Start date & time.", true);
+                return;
+            }
+            const parsedEnd = endVal ? Date.parse(endVal) : 0;
+            if (parsedEnd && !Number.isNaN(parsedEnd) && parsedEnd <= parsedStart) {
+                showToast("Round End time must be after Round Start time.", true);
+                return;
+            }
+            isolatedLeaderState.weeklyConfig.roundStartTs = parsedStart;
+            isolatedLeaderState.weeklyConfig.customRoundEndTs = parsedEnd || null;
+            isolatedLeaderState.weeklyConfig.rewardsPlanActive = true;
+            await saveIsolatedLedger();
+            renderWeeklyRewardsArena();
+            showToast("Custom round window applied!");
+        };
+
+        function startRoundCountdownTicker() {
+            if (window.__roundTickerStarted) return;
+            window.__roundTickerStarted = true;
+            const updateTicker = () => {
+                const badge = document.getElementById("roundLiveCountdownBadge");
+                if (!badge) return;
+                const endTs = getNextSundayEndTs(isolatedLeaderState.weeklyConfig.roundStartTs);
+                const rem = endTs - Date.now();
+                if (rem <= 0) {
+                    badge.innerText = "⏱ Round Ended";
+                    return;
+                }
+                const days = Math.floor(rem / 86400000);
+                const hrs = Math.floor((rem % 86400000) / 3600000);
+                const mins = Math.floor((rem % 3600000) / 60000);
+                const secs = Math.floor((rem % 60000) / 1000);
+                badge.innerHTML = `<i class="fa-solid fa-hourglass-half mr-1"></i>${days}d ${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s left`;
+            };
+            updateTicker();
+            setInterval(updateTicker, 1000);
+        }
 
         window.closeWeekAndRollover = async function(announceSummary = false) {
             const now = Date.now();
@@ -1671,8 +1969,10 @@
             });
 
             isolatedLeaderState.weeklyConfig.roundStartTs = now;
+            isolatedLeaderState.weeklyConfig.customRoundEndTs = null;
             isolatedLeaderState.weeklyConfig.currentWeekKey = getCurrentIsoWeekKey(now);
             await saveIsolatedLedger();
+            syncSettingsInputsFromState();
             renderWeeklyRewardsArena();
 
             if (announceSummary) {
@@ -1783,6 +2083,7 @@
             const startTs = Number(isolatedLeaderState.weeklyConfig.roundStartTs || 0);
             const childrenMap = buildReferralChildrenMap();
             const snapshots = isolatedLeaderState.holderSnapshots || {};
+            const manualAdjustments = isolatedLeaderState.manualScoreAdjustments || {};
 
             const activeTxs = globalTransactionsList.filter(tx => {
                 const ts = Number(tx.timestamp || tx.ts || tx.createdAt || 0);
@@ -1831,7 +2132,9 @@
                 });
 
                 const totalDirectSystemVol = selfUpgradeVol + directUpgradeVol + directJoinVol;
-                const isEligibleEntry = (selfUpgradeCount >= 1 || directActivityCount >= 1 || totalDirectSystemVol > 0);
+                const adjObj = manualAdjustments[w] || { pts: 0, reason: "" };
+                const manualBonusPts = Number(adjObj.pts || 0);
+                const isEligibleEntry = (selfUpgradeCount >= 1 || directActivityCount >= 1 || totalDirectSystemVol > 0 || manualBonusPts > 0);
 
                 const snap = snapshots[w] || { balance: 0, holdingSinceTs: null, soldFlag: false };
                 const templeDaBalance = Number(snap.balance || 0);
@@ -1844,7 +2147,7 @@
                 const withdrawPts = withdrawalCount * 5;
                 const streakPts = activeDays.size >= 3 ? 25 : 0;
 
-                const overallScore = selfPts + directUpgPts + directJoinPts + clonePts + withdrawPts + streakPts + holderBonusPoints;
+                const overallScore = selfPts + directUpgPts + directJoinPts + clonePts + withdrawPts + streakPts + holderBonusPoints + manualBonusPts;
 
                 return {
                     wallet: w,
@@ -1858,6 +2161,17 @@
                     directJoinVol,
                     totalDirectSystemVol,
                     isEligibleEntry,
+                    breakdown: {
+                        selfPts,
+                        directUpgPts,
+                        directJoinPts,
+                        clonePts,
+                        withdrawPts,
+                        streakPts,
+                        holderBonusPoints,
+                        manualBonusPts,
+                        manualReason: adjObj.reason || ""
+                    },
                     overallScore
                 };
             });
@@ -1873,6 +2187,51 @@
 
             return filteredResults;
         }
+
+        // Additive Tool 3: Score Breakdown & Admin Manual Bonus/Penalty Modal
+        window.openScoreAuditModal = function(wallet) {
+            const w = wallet.toLowerCase();
+            const entry = computeWeeklyActivityLeaderboard().find(u => u.wallet === w);
+            if (!entry) return;
+            activeScoreAuditWallet = w;
+            const b = entry.breakdown;
+            document.getElementById("scoreAuditModalTitle").innerText = `${entry.name} — Score Breakdown (${entry.overallScore} PTS)`;
+            document.getElementById("scoreAuditBreakdownBox").innerHTML = `
+                <div class="flex justify-between"><span>Self Upgrade Tier Points:</span><strong class="text-cyan-300">+${b.selfPts}</strong></div>
+                <div class="flex justify-between"><span>Direct L1 Upgrade Points:</span><strong class="text-emerald-300">+${b.directUpgPts}</strong></div>
+                <div class="flex justify-between"><span>Direct L1 Join Points:</span><strong class="text-sky-300">+${b.directJoinPts}</strong></div>
+                <div class="flex justify-between"><span>Clone / Reinvest Points:</span><strong class="text-indigo-300">+${b.clonePts}</strong></div>
+                <div class="flex justify-between"><span>Activity &amp; Streak Points:</span><strong class="text-purple-300">+${b.withdrawPts + b.streakPts}</strong></div>
+                <div class="flex justify-between"><span>TempleDA Holder Loyalty Bonus:</span><strong class="text-amber-300">+${b.holderBonusPoints}</strong></div>
+                <div class="flex justify-between pt-1.5 border-t border-slate-700"><span>Admin Manual Adjustment:</span><strong class="${b.manualBonusPts >= 0 ? "text-emerald-400" : "text-rose-400"}">${b.manualBonusPts >= 0 ? "+" : ""}${b.manualBonusPts}</strong></div>
+                ${b.manualReason ? `<div class="text-[11px] text-slate-400">Reason: ${b.manualReason}</div>` : ""}
+            `;
+            document.getElementById("manualBonusPtsInput").value = b.manualBonusPts || 0;
+            document.getElementById("manualBonusReasonInput").value = b.manualReason || "";
+            document.getElementById("scoreAuditModal").classList.remove("hidden");
+            document.getElementById("scoreAuditModal").classList.add("flex");
+        };
+
+        window.closeScoreAuditModal = function() {
+            activeScoreAuditWallet = "";
+            document.getElementById("scoreAuditModal").classList.add("hidden");
+            document.getElementById("scoreAuditModal").classList.remove("flex");
+        };
+
+        window.saveManualScoreAdjustment = async function() {
+            if (!activeScoreAuditWallet) return;
+            const ptsVal = parseFloat(document.getElementById("manualBonusPtsInput")?.value || "0") || 0;
+            const reasonVal = (document.getElementById("manualBonusReasonInput")?.value || "").trim();
+            isolatedLeaderState.manualScoreAdjustments[activeScoreAuditWallet] = {
+                pts: ptsVal,
+                reason: reasonVal,
+                updatedAt: Date.now()
+            };
+            closeScoreAuditModal();
+            await saveIsolatedLedger();
+            renderWeeklyRewardsArena();
+            showToast("Manual score adjustment saved!");
+        };
 
         window.payTempleDaTokenReward = async function(wallet, inputId, rankLabel = "Weekly Winner") {
             const w = wallet.toLowerCase();
@@ -1914,6 +2273,7 @@
                 });
 
                 await saveIsolatedLedger();
+                refreshAdminWalletBalances(signerAddr).catch(() => {});
                 renderWeeklyRewardsArena();
                 showToast(`Sent ${tokenAmt} TempleDA to ${winnerName}! Posting Telegram congratulations...`);
 
@@ -1984,7 +2344,7 @@
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-black ${pm.badge}">${pm.medal}</span>
-                                <span class="text-sm font-black text-amber-300">${u.overallScore} PTS</span>
+                                <button onclick="openScoreAuditModal('${u.wallet}')" class="text-sm font-black text-amber-300 hover:underline cursor-pointer">${u.overallScore} PTS</button>
                             </div>
                             <div class="text-base font-extrabold text-white truncate">${u.name}</div>
                             <div class="text-[11px] text-slate-400 font-mono-code">${shortAddr(u.wallet)}</div>
@@ -2062,7 +2422,9 @@
                                 <div class="text-[11px] text-slate-400">Direct L1: ${formatUsd(u.directUpgradeVol + u.directJoinVol)}</div>
                             </td>
                             <td class="py-3 px-3 font-extrabold text-emerald-300">${formatUsd(u.totalDirectSystemVol)}</td>
-                            <td class="py-3 px-3 font-black text-amber-400 text-sm">${u.overallScore}</td>
+                            <td class="py-3 px-3">
+                                <button onclick="openScoreAuditModal('${u.wallet}')" title="Inspect Breakdown or Add Bonus Points" class="font-black text-amber-400 hover:text-amber-300 underline decoration-amber-500/40 text-sm cursor-pointer">${u.overallScore}</button>
+                            </td>
                             <td class="py-3 px-3 text-right">
                                 <div class="inline-flex items-center gap-1.5">
                                     <input id="${rowInpId}" type="number" value="100" class="w-16 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white">
@@ -2116,7 +2478,47 @@
             if (t1Inp) t1Inp.value = cfg.top1DefaultTokens ?? 500;
             if (t2Inp) t2Inp.value = cfg.top2DefaultTokens ?? 300;
             if (t3Inp) t3Inp.value = cfg.top3DefaultTokens ?? 200;
+
+            const startInp = document.getElementById("customRoundStartInput");
+            const endInp = document.getElementById("customRoundEndInput");
+            if (startInp && cfg.roundStartTs) startInp.value = toDateTimeLocalValue(cfg.roundStartTs);
+            if (endInp) endInp.value = cfg.customRoundEndTs ? toDateTimeLocalValue(cfg.customRoundEndTs) : "";
         }
+
+        window.saveTelegramConfig = async function() {
+            const cfg = isolatedLeaderState.weeklyConfig;
+            const tok = (document.getElementById("tgBotTokenInput")?.value || "").trim();
+            const cid = (document.getElementById("tgChatIdInput")?.value || "").trim();
+            if (tok) cfg.tgBotToken = tok;
+            if (cid) cfg.tgChatId = cid;
+            cfg.tgAutoPostEnabled = Boolean(document.getElementById("tgAutoPostCheckbox")?.checked);
+            cfg.minEntryGateEnabled = Boolean(document.getElementById("minEntryGateCheckbox")?.checked);
+            await saveIsolatedLedger();
+            renderWeeklyRewardsArena();
+            showToast("Telegram & Arena settings saved!");
+        };
+
+        // Additive Tool 5: Custom Telegram Broadcast Box
+        window.sendCustomTelegramBroadcast = async function() {
+            const inp = document.getElementById("customTelegramBroadcastInput");
+            const rawMsg = (inp?.value || "").trim();
+            if (!rawMsg) {
+                showToast("Please type a message to send to Telegram.", true);
+                return;
+            }
+            const safeHtml = rawMsg.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            const htmlMsg =
+                `📢 <b>TGIP EXECUTIVE ANNOUNCEMENT</b>\n` +
+                `━━━━━━━━━━━━━━━━━━━━\n` +
+                `${safeHtml}`;
+            try {
+                await dispatchTelegramMessage(htmlMsg);
+                if (inp) inp.value = "";
+                showToast("Custom announcement sent to Telegram group!");
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        };
 
         window.saveWeeklyPrizeSetup = async function() {
             const cfg = isolatedLeaderState.weeklyConfig;
@@ -2360,14 +2762,35 @@
             }
         }
 
-        function startTelegramAutoScheduler() {
-            setInterval(async () => {
-                const cfg = isolatedLeaderState.weeklyConfig;
-                if (!cfg.rewardsPlanActive || !cfg.tgAutoPostEnabled) return;
+        function updateNextAutoPostHint(istDate) {
+            const hintEl = document.getElementById("nextAutoPostScheduleHint");
+            if (!hintEl) return;
+            const cfg = isolatedLeaderState.weeklyConfig;
+            if (!cfg.rewardsPlanActive || !cfg.tgAutoPostEnabled) {
+                hintEl.innerText = "Auto-Post: Off / Paused";
+                return;
+            }
+            const curMins = istDate.getHours() * 60 + istDate.getMinutes();
+            const labels = [
+                { m: 10 * 60, txt: "10:00 AM IST" },
+                { m: 14 * 60, txt: "02:00 PM IST" },
+                { m: 18 * 60, txt: "06:00 PM IST" },
+                { m: 21 * 60 + 30, txt: "09:30 PM IST" }
+            ];
+            const nextSlot = labels.find(l => l.m > curMins);
+            hintEl.innerText = nextSlot ? `Next Auto-Post: ${nextSlot.txt}` : "Next Auto-Post: Tomorrow 10:00 AM IST";
+        }
 
+        function startTelegramAutoScheduler() {
+            const runCheck = async () => {
+                const cfg = isolatedLeaderState.weeklyConfig;
                 const now = new Date();
                 const istOffsetMs = 5.5 * 60 * 60 * 1000;
                 const istDate = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + istOffsetMs);
+                updateNextAutoPostHint(istDate);
+
+                if (!cfg.rewardsPlanActive || !cfg.tgAutoPostEnabled) return;
+
                 const hh = istDate.getHours();
                 const mm = istDate.getMinutes();
                 const dateKey = istDate.toISOString().slice(0, 10);
@@ -2386,7 +2809,9 @@
                         await postTelegramTop10Update(false);
                     }
                 }
-            }, 30000);
+            };
+            runCheck();
+            setInterval(runCheck, 30000);
         }
 
         // =========================================================================
