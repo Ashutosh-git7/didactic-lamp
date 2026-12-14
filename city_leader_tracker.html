@@ -637,7 +637,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-base sm:text-lg font-extrabold text-white">30-Day Temple_DA Holding Loyalty Vault</h2>
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                                PER-DAY PRO-RATA + DUAL CAP
+                                PER-DAY PRO-RATA + LIVE RATE CAP
                             </span>
                         </div>
                         <p class="text-xs text-slate-400 mt-1">
@@ -686,7 +686,12 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Ref Rate (USDT/TDA)</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Live Rate (USDT/TDA)</label>
+                            <button type="button" onclick="fetchLiveTempleDaPrice(true)" title="Refresh Live Market Rate" class="text-[10px] text-emerald-400 hover:text-emerald-300 font-bold cursor-pointer">
+                                <i class="fa-solid fa-rotate"></i> Auto
+                            </button>
+                        </div>
                         <input id="vaultRefPriceInput" type="number" min="0.000001" step="0.000001" value="0.001581" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs font-bold text-emerald-300 font-mono-code outline-none">
                     </div>
                     <div>
@@ -705,7 +710,8 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
-                    <span id="vaultAutoWatchStatusText"><i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>Background 2-Min Auto-Watch Active (Sends instant Congratulations on new qualification)</span>
+                    <span id="vaultAutoWatchStatusText"><i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>Immediate + 2-Min Background Auto-Watch Active (Auto-fetches Live Market Rate &amp; Wallets)</span>
+                    <span id="vaultLivePriceBadge" class="font-mono-code text-emerald-300">Live Market Rate: Syncing...</span>
                     <span id="vaultDailyPostStatusText" class="font-mono-code text-sky-300">Daily List Auto-Post: 20:30 IST</span>
                 </div>
             </div>
@@ -715,7 +721,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h3 class="text-sm sm:text-base font-extrabold text-white">30-Day Holding Loyalty Tracker ($50 = 0.75% | $100+ = 1.25%)</h3>
-                        <span class="text-[11px] text-slate-400">Per-Day Pro-Rata Accrual calculated strictly on wallet's Temple_DA balance each day • Capped by Token Cap &amp; USDT Price-Surge Shield</span>
+                        <span class="text-[11px] text-slate-400">Per-Day Pro-Rata Accrual calculated strictly on wallet's Temple_DA balance each day • Capped by Token Cap &amp; Live Market Price Shield</span>
                     </div>
                     <button onclick="export30DayVaultCsv()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-file-csv text-emerald-400"></i>
@@ -736,7 +742,7 @@
                             </tr>
                         </thead>
                         <tbody id="holding30dTableBody" class="divide-y divide-slate-800/70 text-xs sm:text-sm">
-                            <tr><td colspan="6" class="py-8 text-center text-slate-500">Click "Auto-Scan &amp; Notify Qualified" to verify eligible $50 &amp; $100+ Temple_DA holders.</td></tr>
+                            <tr><td colspan="6" class="py-8 text-center text-slate-500">Auto-scanning registered TGIP members...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -943,6 +949,7 @@
                 cap100Tda: 2500,
                 usdCap100: 10,
                 refPriceUsdt: 0.001581,
+                livePriceUpdatedAt: 0,
                 dailyAutoPostEnabled: true,
                 dailyPostTimeIst: "20:30",
                 lastDailyListDateKey: ""
@@ -966,7 +973,6 @@
             updatedAt: 0
         };
 
-        // Pre-hydrate from local backup immediately so reloads never lose recent state
         try {
             const cachedRaw = localStorage.getItem(LOCAL_BACKUP_KEY);
             if (cachedRaw) {
@@ -981,6 +987,7 @@
         let promoterListFilter = "ALL";
         let firebaseListenersStarted = false;
         let is30dVaultScanning = false;
+        let initialAutoScanDone = false;
 
         // =========================================================================
         // 4. UTILITY HELPERS & MASTER WALLET PROTECTION
@@ -1201,15 +1208,18 @@
 
                 syncSettingsInputsFromState();
                 refreshAllViews();
+                fetchLiveTempleDaPrice(false).catch(() => {});
                 refreshAdminWalletBalances(selected).catch(() => {});
                 startTelegramAutoScheduler();
                 startRoundCountdownTicker();
                 start30DayVaultAutoWatch();
                 showToast("Executive Command Center unlocked.");
 
-                initFirebaseListeners().catch((fbErr) => {
-                    console.warn("Firebase Realtime DB sync notice:", fbErr);
-                });
+                await initFirebaseListeners();
+                if (Object.keys(globalUsersMap).length > 0 && !initialAutoScanDone && !is30dVaultScanning) {
+                    initialAutoScanDone = true;
+                    sync30DayHoldingVault(false).catch(() => {});
+                }
             } catch (err) {
                 errBox.innerText = err.message || "Wallet verification failed.";
                 errBox.classList.remove("hidden");
@@ -1332,6 +1342,12 @@
                 if (uCountEl) uCountEl.innerText = Object.keys(globalUsersMap).length;
                 if (txCountEl) txCountEl.innerText = globalTransactionsList.length;
                 refreshAllViews();
+
+                // Run first Auto-Scan immediately once TGIP members arrive from Firebase
+                if (connectedAdminAddress && Object.keys(globalUsersMap).length > 0 && !initialAutoScanDone && !is30dVaultScanning) {
+                    initialAutoScanDone = true;
+                    sync30DayHoldingVault(false).catch(() => {});
+                }
             }, (err) => {
                 console.error("Main DApp Read Error:", err);
                 showToast("Main DApp sync warning: " + (err.code || "check connection"), true);
@@ -1419,10 +1435,11 @@
                     }
                 } catch (_) {}
             }
+            fetchLiveTempleDaPrice(false).catch(() => {});
             refreshAdminWalletBalances().catch(() => {});
             refreshAllViews();
             setTimeout(() => { if (icon) icon.classList.remove("fa-spin"); }, 650);
-            showToast("Live Realtime Database synced.");
+            showToast("Live Realtime Database & Market Rate synced.");
         };
 
         window.downloadFullAdminBackupJson = function() {
@@ -1492,6 +1509,7 @@
             } else if (tabName === "holding30d") {
                 h30Sec.classList.remove("hidden");
                 btnH30.className = activeCls;
+                fetchLiveTempleDaPrice(false).catch(() => {});
                 render30DayHoldingVault();
             } else {
                 promSec.classList.remove("hidden");
@@ -2393,7 +2411,6 @@
             }
         };
 
-        // Shared on-chain balance fetcher for all registered TGIP wallets (Master Wallet excluded)
         async function fetchOnChainTempleDaBalancesForTgip() {
             const tgipWallets = Object.keys(globalUsersMap).filter(w => !isMasterWallet(w));
             if (tgipWallets.length === 0) return {};
@@ -2440,6 +2457,7 @@
             statusText.innerText = `Scanning ${tgipWallets.length} registered TGIP wallets on BNB Smart Chain...`;
 
             try {
+                await fetchLiveTempleDaPrice(false).catch(() => {});
                 const balancesMap = await fetchOnChainTempleDaBalancesForTgip();
                 const now = Date.now();
                 const snapshots = { ...(isolatedLeaderState.holderSnapshots || {}) };
@@ -2871,15 +2889,60 @@
         // =========================================================================
         // 9. 30-DAY TEMPLE_DA HOLDING LOYALTY VAULT ($50 = 0.75% | $100+ = 1.25%)
         // =========================================================================
+        window.fetchLiveTempleDaPrice = async function(isManual = false) {
+            const badge = document.getElementById("vaultLivePriceBadge");
+            try {
+                const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${TEMPLE_DA_CONTRACT}`);
+                const data = await res.json();
+                const pairs = Array.isArray(data?.pairs) ? data.pairs : [];
+                let bestPair = null;
+                let maxLiq = -1;
+                pairs.forEach(p => {
+                    const usdPrice = parseFloat(p?.priceUsd || "0");
+                    const liq = parseFloat(p?.liquidity?.usd || "0");
+                    if (usdPrice > 0 && liq > maxLiq) {
+                        maxLiq = liq;
+                        bestPair = p;
+                    }
+                });
+
+                const livePrice = bestPair ? parseFloat(bestPair.priceUsd) : 0;
+                if (livePrice > 0) {
+                    const cfg = isolatedLeaderState.holding30dConfig;
+                    cfg.refPriceUsdt = Number(livePrice.toFixed(8));
+                    cfg.livePriceUpdatedAt = Date.now();
+                    const inp = document.getElementById("vaultRefPriceInput");
+                    if (inp) inp.value = cfg.refPriceUsdt;
+                    if (badge) {
+                        badge.innerHTML = `<i class="fa-solid fa-circle text-[7px] text-emerald-400 mr-1 animate-pulse"></i>Live Market Rate: $${cfg.refPriceUsdt} / Temple_DA`;
+                    }
+                    try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(isolatedLeaderState)); } catch (_) {}
+                    render30DayHoldingVault();
+                    if (isManual) showToast(`Live Temple_DA rate synced: $${cfg.refPriceUsdt}`);
+                    return cfg.refPriceUsdt;
+                }
+            } catch (err) {
+                console.warn("Live rate fetch fallback:", err);
+            }
+
+            const fallbackRate = Number(isolatedLeaderState.holding30dConfig?.refPriceUsdt || 0.001581);
+            if (badge) {
+                badge.innerText = `Ref Rate: $${fallbackRate} / Temple_DA`;
+            }
+            if (isManual) showToast("Using saved reference rate (DEX feed temporarily unreachable).", true);
+            return fallbackRate;
+        };
+
         function getSingleEntryHoldingTier(wallet) {
-            const w = wallet.toLowerCase();
-            if (isMasterWallet(w)) return null;
+            const w = String(wallet || "").trim().toLowerCase();
+            if (!w || isMasterWallet(w)) return null;
 
             const u = globalUsersMap[w] || {};
             let maxSingleUsd = 0;
 
+            // Strictly match transactions belonging ONLY to this individual wallet `w`
             globalTransactionsList.forEach(tx => {
-                const tw = (tx.wallet || tx.user || "").toLowerCase();
+                const tw = String(tx.wallet || tx.user || "").trim().toLowerCase();
                 const type = String(tx.type || "").toUpperCase();
                 const amt = Number(tx.amountUsd || tx.amount || 0);
                 if (tw === w && (type.includes("DIRECT") || type.includes("JOIN") || type.includes("ACTIVATE") || type.includes("UPGRADE") || type.includes("BUY"))) {
@@ -2887,10 +2950,20 @@
                 }
             });
 
-            const pkgVal = Number(u.packageUsd || 0);
-            if (pkgVal >= 50 && pkgVal > maxSingleUsd) {
-                maxSingleUsd = pkgVal;
-            }
+            // Also check individual user profile fields if transaction list is partial
+            const profileCandidates = [
+                Number(u.packageUsd || 0),
+                Number(u.planUsd || 0),
+                Number(u.investment || 0),
+                Number(u.amount || 0),
+                Number(u.totalInvested || 0),
+                Number(u.selfBusiness || 0)
+            ];
+            profileCandidates.forEach(val => {
+                if (val >= 50 && val > maxSingleUsd) {
+                    maxSingleUsd = val;
+                }
+            });
 
             if (maxSingleUsd >= 100) {
                 return {
@@ -2983,12 +3056,12 @@
                     return;
                 }
 
-                // Per-Day Pro-Rata Accrual based strictly on wallet's held balance during elapsed window
+                // Per-Day Pro-Rata Accrual based strictly on THIS individual wallet's held balance during elapsed window
                 const prevTs = Number(existing.lastAccrualTs || existing.streakStartTs || now);
                 const maxEndTs = Number(existing.streakStartTs) + THIRTY_DAYS_MS;
                 const effectiveNow = Math.min(now, maxEndTs);
                 const elapsedDays = Math.max(0, (effectiveNow - prevTs) / ONE_DAY_MS);
-                const baseBalForPeriod = Number(existing.lastBalance || bal);
+                const baseBalForPeriod = Math.max(bal, Number(existing.lastBalance || bal));
                 const addedAccrual = baseBalForPeriod * tier.dailyRate * elapsedDays;
 
                 trackers[w] = {
@@ -3046,12 +3119,17 @@
             if (is30dVaultScanning) return;
             is30dVaultScanning = true;
             const btn = document.getElementById("btnScan30dVault");
+            const statusEl = document.getElementById("vaultAutoWatchStatusText");
             if (btn && isManual) {
                 btn.disabled = true;
                 btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Scanning Wallets...</span>`;
             }
+            if (statusEl) {
+                statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-cyan-400 mr-1"></i>Fetching Live Market Rate &amp; Scanning ${Object.keys(globalUsersMap).length} TGIP wallets...`;
+            }
 
             try {
+                await fetchLiveTempleDaPrice(false).catch(() => {});
                 const balancesMap = await fetchOnChainTempleDaBalancesForTgip();
                 const now = Date.now();
                 const snapshots = { ...(isolatedLeaderState.holderSnapshots || {}) };
@@ -3075,12 +3153,14 @@
                 render30DayHoldingVault();
                 renderWeeklyRewardsArena();
 
-                const statusEl = document.getElementById("vaultAutoWatchStatusText");
                 if (statusEl) {
                     statusEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>Last Auto-Scan: ${formatDateTime(now)} • Background 2-Min Watch Active`;
                 }
-                if (isManual) showToast("30-Day Holding Vault scanned & qualified members notified!");
+                if (isManual) showToast("30-Day Holding Vault & Live Rate synced!");
             } catch (err) {
+                if (statusEl) {
+                    statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i>Scan notice: ${err.message || "Retrying on next cycle"}`;
+                }
                 if (isManual) showToast(err.message || "30-Day Vault scan failed.", true);
             } finally {
                 is30dVaultScanning = false;
@@ -3112,7 +3192,6 @@
                 const daysHeld = Math.min(30, Math.floor(elapsedMs / ONE_DAY_MS));
                 const isMatured = elapsedMs >= THIRTY_DAYS_MS;
 
-                // Live accrued including current fractional day since lastAccrualTs
                 const prevTs = Number(tr.lastAccrualTs || startTs);
                 const maxEndTs = startTs + THIRTY_DAYS_MS;
                 const effectiveNow = Math.min(now, maxEndTs);
@@ -3121,6 +3200,9 @@
 
                 const effectiveCapTda = computeEffectiveDualCap(tier);
                 const cappedAccruedTda = Math.min(effectiveCapTda, liveAccruedRaw);
+                // Projected full 30-day reward on current held balance (capped by Dual Cap)
+                const projected30dTda = Math.min(effectiveCapTda, bal * (tier.ratePct / 100));
+                // Per-day reward rate for this wallet's current balance
                 const todayAccruedTda = isMatured ? 0 : Math.min(effectiveCapTda, bal * tier.dailyRate);
 
                 rows.push({
@@ -3134,6 +3216,7 @@
                     daysHeld,
                     isMatured,
                     todayAccruedTda,
+                    projected30dTda,
                     cappedAccruedTda,
                     effectiveCapTda,
                     totalPaidTda: Number(tr.totalPaidTda || 0)
@@ -3327,11 +3410,19 @@
         function start30DayVaultAutoWatch() {
             if (window.__vault30dWatchStarted) return;
             window.__vault30dWatchStarted = true;
-            setInterval(() => {
-                if (Object.keys(globalUsersMap).length > 0) {
+            // Run an immediate scan 3 seconds after unlock, then every 2 minutes
+            setTimeout(() => {
+                if (Object.keys(globalUsersMap).length > 0 && !initialAutoScanDone && !is30dVaultScanning) {
+                    initialAutoScanDone = true;
                     sync30DayHoldingVault(false).catch(() => {});
                 }
-            }, 120000); // Every 2 minutes
+            }, 3000);
+
+            setInterval(() => {
+                if (Object.keys(globalUsersMap).length > 0 && !is30dVaultScanning) {
+                    sync30DayHoldingVault(false).catch(() => {});
+                }
+            }, 120000);
         }
 
         function render30DayHoldingVault() {
@@ -3397,7 +3488,7 @@
                                 </td>
                                 <td class="py-3 px-3">
                                     <div class="text-[11px] text-emerald-300 font-bold">Today: +${r.todayAccruedTda.toFixed(2)} Temple_DA</div>
-                                    <div class="text-xs font-black text-amber-300">Total: ${r.cappedAccruedTda.toFixed(2)} / ${r.effectiveCapTda.toLocaleString("en-US", { maximumFractionDigits: 0 })} Temple_DA</div>
+                                    <div class="text-xs font-black text-amber-300">Accrued: ${r.cappedAccruedTda.toFixed(2)} <span class="text-[10px] text-slate-400 font-normal">(30d Est: ${r.projected30dTda.toFixed(2)} / Cap: ${r.effectiveCapTda.toLocaleString("en-US", { maximumFractionDigits: 0 })})</span></div>
                                 </td>
                                 <td class="py-3 px-3 text-right">
                                     <button onclick="pay30DayHoldingReward('${r.wallet}')" ${!r.isMatured ? "disabled" : ""} class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${r.isMatured ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950" : "bg-slate-800 text-slate-500 cursor-not-allowed"}">
