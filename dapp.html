@@ -2597,6 +2597,13 @@
             }).length;
         }
 
+        // --- 1x CAPITAL SAFE ZONE HELPER ---
+        function getTotalWithdrawnSoFar(walletLower, withdrawalsList) {
+            return (withdrawalsList || [])
+                .filter(w => w.wallet && w.wallet.trim().toLowerCase() === walletLower)
+                .reduce((sum, w) => sum + Number(w.totalUSDT || 0), 0);
+        }
+
         window.requestWithdrawal = async function() {
             if (isWithdrawalInProgress) return;
             if (!currentUserWallet || !currentUserData) return;
@@ -2607,11 +2614,33 @@
                 return;
             }
 
+            const wLowerCheck = currentUserWallet.trim().toLowerCase();
             const activeDirects = getActiveDirectCount();
-            if (activeDirects < 1) { UI.showModal('1 Active Direct Compulsory 🔒', `At least <b>1 Active Direct Referral</b> is compulsory to unlock withdrawals on TGIP Protocol.<br><br>Share your referral link so your partner registers and activates a package!`, '🔒'); return; }
+            const totalInvested = Number(currentUserData.totalInvested || 0);
+            const withdrawnSoFar = getTotalWithdrawnSoFar(wLowerCheck, pendingWithdrawals);
+            const remainingFreeCapitalLimit = Math.max(0, Number((totalInvested - withdrawnSoFar).toFixed(4)));
+            const isInCapitalSafeZone = activeDirects < 1 && remainingFreeCapitalLimit > 0.0001;
+
+            if (activeDirects < 1 && !isInCapitalSafeZone) {
+                UI.showModal(
+                    '1 Active Direct Compulsory for Profit Zone 🔒',
+                    `🎉 Congratulations! You have already withdrawn your <b>1x Capital ($${totalInvested.toFixed(4)} USDT)</b> safely.<br><br>To unlock further <b>Profit Zone</b> withdrawals, please activate at least <b>1 Direct Referral</b>!`,
+                    '🔒'
+                );
+                return;
+            }
 
             const currentBal = Number(currentUserData.balance || 0);
             if (currentBal < MIN_WITHDRAW_USDT) { UI.showModal('Minimum Withdrawal is 3 USDT ⚠️', `Your withdrawable balance is <b>$${currentBal.toFixed(4)} USDT</b>.<br>Minimum withdrawal is <b>$3.00 USDT</b> (50% paid in Temple_DA tokens + 50% auto-reinvested into a new TGIP 2x Meter).`, '⚠️'); return; }
+
+            if (isInCapitalSafeZone && remainingFreeCapitalLimit < MIN_WITHDRAW_USDT) {
+                UI.showModal(
+                    'Remaining 1x Capital Below Minimum $3 ⚠️',
+                    `Your remaining free 1x Capital limit is <b>$${remainingFreeCapitalLimit.toFixed(4)} USDT</b> (minimum withdrawal is <b>$3.00 USDT</b>).<br><br>Activate <b>1 Direct Referral</b> to unlock full unlimited withdrawals!`,
+                    '⚠️'
+                );
+                return;
+            }
 
             isWithdrawalInProgress = true;
             const wdBtnEl = document.getElementById('btnWithdraw');
@@ -2631,12 +2660,23 @@
                     const userInDb = state.globalUsersMap[wLower];
                     if (!userInDb || Number(userInDb.balance || 0) < MIN_WITHDRAW_USDT) return;
 
-                    totalWithdrawUSDT = Number(userInDb.balance || 0);
+                    const curDbBal = Number(userInDb.balance || 0);
+                    const dbInvested = Number(userInDb.totalInvested || 0);
+                    const dbWithdrawn = getTotalWithdrawnSoFar(wLower, state.pendingWithdrawals);
+                    const dbFreeCapLeft = Math.max(0, Number((dbInvested - dbWithdrawn).toFixed(4)));
+
+                    // In 1x Capital Safe Zone (0 Directs), strictly cap withdrawal to remaining invested capital
+                    totalWithdrawUSDT = (activeDirects < 1)
+                        ? Number(Math.min(curDbBal, dbFreeCapLeft).toFixed(4))
+                        : curDbBal;
+
+                    if (totalWithdrawUSDT < MIN_WITHDRAW_USDT) return;
+
                     netPayoutUSDT = Number((totalWithdrawUSDT * 0.50).toFixed(4));
                     reinvestUSDT = Number((totalWithdrawUSDT * 0.50).toFixed(4));
                     tokenAmount = Number((netPayoutUSDT / liveTokenPrice).toFixed(2));
 
-                    userInDb.balance = 0;
+                    userInDb.balance = Math.max(0, Number((curDbBal - totalWithdrawUSDT).toFixed(4)));
                     ticketId = '#WD-' + (state.withdrawalTicketCounter++);
                     const nowStr = new Date().toLocaleString([], { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 
@@ -3008,6 +3048,9 @@
             const reqIcon = document.getElementById('reqStatusIcon');
             const reqStatus = document.getElementById('uiDirectReqStatus');
 
+            const withdrawnSoFarUI = getTotalWithdrawnSoFar(wLower, pendingWithdrawals);
+            const freeCapLeftUI = Math.max(0, Number((totalInv - withdrawnSoFarUI).toFixed(4)));
+
             if (activeDirects >= 1) {
                 topBadge.className = "bg-emerald-500/15 text-emerald-400 text-xs font-bold px-3 py-1.5 rounded-full border border-emerald-500/30";
                 topBadge.innerHTML = `<i class="fa-solid fa-user-check mr-1"></i> Directs: ${activeDirects}/1 (Unlocked)`;
@@ -3015,13 +3058,20 @@
                 reqIcon.className = "fa-solid fa-lock-open text-emerald-400";
                 reqStatus.className = "font-mono font-bold text-emerald-400";
                 reqStatus.innerText = `${activeDirects} / 1 Unlocked ✅`;
+            } else if (totalInv > 0 && freeCapLeftUI > 0.0001) {
+                topBadge.className = "bg-sky-500/15 text-sky-300 text-xs font-bold px-3 py-1.5 rounded-full border border-sky-500/30";
+                topBadge.innerHTML = `<i class="fa-solid fa-shield-halved mr-1"></i> 1x Safe Zone: $${freeCapLeftUI.toFixed(4)} Free`;
+                reqBox.className = "bg-sky-950/35 border border-sky-500/35 rounded-xl p-2.5 mb-2.5 flex items-center justify-between text-xs";
+                reqIcon.className = "fa-solid fa-shield-halved text-sky-400";
+                reqStatus.className = "font-mono font-bold text-sky-300";
+                reqStatus.innerText = `Free Cap: $${freeCapLeftUI.toFixed(4)} Left`;
             } else {
                 topBadge.className = "bg-rose-500/15 text-rose-400 text-xs font-bold px-3 py-1.5 rounded-full border border-rose-500/30";
                 topBadge.innerHTML = `<i class="fa-solid fa-user-lock mr-1"></i> Directs: 0/1 (Required)`;
                 reqBox.className = "bg-rose-950/30 border border-rose-500/30 rounded-xl p-2.5 mb-2.5 flex items-center justify-between text-xs";
                 reqIcon.className = "fa-solid fa-lock text-rose-400";
                 reqStatus.className = "font-mono font-bold text-rose-400";
-                reqStatus.innerText = `0 / 1 Compulsory`;
+                reqStatus.innerText = `0 / 1 Compulsory (Profit Zone)`;
             }
 
             updateClubBannerUI();
